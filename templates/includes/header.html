@@ -1,17 +1,39 @@
-<header class="border-b border-slate-200 bg-white/80 dark:border-slate-800 dark:bg-slate-950/70">
-  <nav class="mx-auto flex h-19 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8">
+<header class="site-header sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800">
+  <nav class="mx-auto flex h-19 max-w-7xl items-center justify-between gap-3 px-4 sm:px-8" aria-label="ناوبری اصلی">
     <a href="{% url 'core:home' %}" class="inline-flex items-center gap-3 font-bold" aria-label="صفحه اصلی پی‌سی آنلاین">
       <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand-400 text-slate-950"><i data-lucide="cpu" class="size-6"></i></span>
       <span class="whitespace-nowrap text-base tracking-tight sm:text-xl">پی‌سی <span class="text-brand-700 dark:text-brand-400">آنلاین</span></span>
     </a>
-    <div class="flex items-center gap-2 sm:gap-3">
-      <a href="{% url 'core:favorites' %}" class="btn-secondary !p-3" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها"><i data-lucide="heart" class="size-5"></i></a>
+    <div class="hidden items-center gap-3 lg:flex">
+      {% if user.is_authenticated %}
+        <a href="{% url 'core:favorites' %}" class="btn-secondary !p-3" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها"><i data-lucide="heart" class="size-5"></i></a>
+      {% endif %}
       <button type="button" class="btn-secondary !p-3" data-theme-toggle aria-label="تغییر تم"><i data-sun data-lucide="sun" class="size-5"></i><i data-moon data-lucide="moon" class="hidden size-5"></i></button>
       {% if user.is_authenticated %}
         <form action="{% url 'accounts:logout' %}" method="post" data-logout-form>{% csrf_token %}<button class="btn-secondary !p-3" type="submit" aria-label="خروج از حساب کاربری" title="خروج از حساب کاربری"><i data-lucide="log-out" class="size-5" aria-hidden="true"></i></button></form>
-      {% else %}
-        <a href="{% url 'accounts:login' %}" class="btn-secondary"><i data-lucide="user-round" class="size-4"></i> ورود</a>
       {% endif %}
     </div>
+    <button type="button" class="mobile-menu-toggle btn-secondary !p-3 lg:hidden" data-menu-toggle aria-controls="mobile-menu" aria-expanded="false" aria-label="باز کردن منو">
+      <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
   </nav>
+  <div class="mobile-menu-backdrop lg:hidden" data-menu-backdrop aria-hidden="true"></div>
+  <div id="mobile-menu" class="mobile-menu lg:hidden" data-mobile-menu role="dialog" aria-modal="true" aria-label="منوی اصلی" aria-hidden="true" tabindex="-1" inert>
+    <div class="flex h-19 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
+      <span class="text-sm font-bold">منو</span>
+      <button type="button" class="btn-secondary !p-3" data-menu-close aria-label="بستن منو"><i data-lucide="x" class="size-5" aria-hidden="true"></i></button>
+    </div>
+    <div class="mobile-menu-clip">
+      <div class="p-2">
+        {% if user.is_authenticated %}
+          <button type="button" class="mobile-menu-item text-brand-700 dark:text-brand-400"><i data-lucide="badge-plus" class="size-5" aria-hidden="true"></i><span>افزودن آگهی</span></button>
+          <a href="{% url 'core:favorites' %}" class="mobile-menu-item"><i data-lucide="heart" class="size-5" aria-hidden="true"></i><span>علاقه‌مندی‌ها</span></a>
+        {% endif %}
+        <button type="button" class="mobile-menu-item" data-theme-toggle aria-label="تغییر تم"><i data-sun data-lucide="sun" class="size-5" aria-hidden="true"></i><i data-moon data-lucide="moon" class="hidden size-5" aria-hidden="true"></i><span data-theme-label>حالت روشن</span></button>
+      </div>
+    </div>
+    {% if user.is_authenticated %}
+      <form action="{% url 'accounts:logout' %}" method="post" data-logout-form class="mobile-menu-footer mt-auto shrink-0 border-t border-slate-200 p-2 dark:border-slate-800">{% csrf_token %}<button class="mobile-menu-item text-rose-600 dark:text-rose-400" type="submit" data-menu-close><i data-lucide="log-out" class="size-5" aria-hidden="true"></i><span>خروج از حساب کاربری</span></button></form>
+    {% endif %}
+  </div>
 </header>

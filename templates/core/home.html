@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <section class="relative isolate overflow-hidden px-5 py-20 sm:py-28">
-  <div class="absolute inset-x-0 top-0 -z-10 mx-auto h-72 max-w-4xl rounded-full bg-brand-400/10 blur-[100px]"></div>
+  <div class="hero-ambient pointer-events-none absolute inset-0 -z-10" aria-hidden="true"></div>
   <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-24">
     <div>
       <h1 class="text-4xl leading-[1.6] font-bold tracking-tight sm:text-5xl lg:text-6xl">دنیای قطعات کامپیوتر،<br><span class="text-brand-700 dark:text-brand-400">یک قدم نزدیک‌تر.</span></h1>
@@ -9,12 +9,12 @@
       {% if user.is_authenticated %}
         <div class="mt-8 flex flex-wrap items-center gap-3">
           <p class="inline-flex min-h-12 items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/10 px-5 py-3 font-semibold text-brand-700 dark:text-brand-400"><i data-lucide="circle-check" class="size-5 shrink-0" aria-hidden="true"></i> خوش آمدید، {{ user.first_name }}</p>
-          <button type="button" class="hero-add-ad btn-primary">
+          <button type="button" class="hero-cta btn-primary">
             <span class="grid size-7 place-items-center rounded-lg bg-slate-950/10" aria-hidden="true"><i data-lucide="plus" class="size-5"></i></span>
             افزودن آگهی
           </button>
         </div>
-      {% else %}<a class="btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
+      {% else %}<a class="hero-cta btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
     </div>
     <div class="hero-visual panel relative mx-auto grid aspect-square w-full max-w-md place-items-center overflow-hidden p-8">
       <div class="hero-grid absolute inset-8 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700"></div>
@@ -82,7 +82,7 @@
       <div class="mb-4 inline-flex items-center gap-2 text-sm font-bold text-brand-700 dark:text-brand-400"><i data-lucide="info" class="size-4"></i> درباره پی‌سی آنلاین</div>
       <h2 id="about-title" class="text-2xl leading-relaxed font-bold sm:text-3xl">جایی برای علاقه‌مندان دنیای کامپیوتر</h2>
       <p class="mt-4 max-w-xl leading-8 text-slate-600 dark:text-slate-400">پی‌سی آنلاین بازار تخصصی خرید و فروش قطعات کامپیوتر است. هدف ما ایجاد فضایی ساده و کاربردی است تا علاقه‌مندان سخت‌افزار، خریداران و فروشندگان بتوانند قطعات نو و کارکرده را راحت‌تر پیدا کنند و با یکدیگر ارتباط بگیرند.</p>
-      <a href="#categories" class="btn-primary mt-6">شروع گشت‌وگذار <i data-lucide="arrow-left" class="size-4"></i></a>
+      <a href="#categories" class="hero-cta btn-primary mt-6">شروع گشت‌وگذار <i data-lucide="arrow-left" class="size-4"></i></a>
     </div>
     <div class="grid gap-4">
       <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-950/40"><span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="cpu" class="size-6"></i></span><div><h3 class="text-sm font-bold">تمرکز بر سخت‌افزار</h3><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">از قطعات تخصصی تا تجهیزات جانبی</p></div></div>
