@@ -1,0 +1,1342 @@
+[
+  {
+    "model": "core.advertisement",
+    "pk": 1,
+    "fields": {
+      "title": "پردازنده Intel Core i5-12400F",
+      "category": "cpu",
+      "price": 7900000,
+      "city": "تهران",
+      "condition": "used",
+      "description": "پردازنده سالم همراه جعبه، مناسب سیستم گیمینگ و کارهای روزمره.",
+      "created_at": "2026-12-29T10:00:00.000Z",
+      "brand": "Intel",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 2,
+    "fields": {
+      "title": "کارت گرافیک ASUS RTX 3060 12GB",
+      "category": "gpu",
+      "price": 18500000,
+      "city": "اصفهان",
+      "condition": "used",
+      "description": "کارت تمیز با حافظه ۱۲ گیگابایت، امکان تست قبل از خرید.",
+      "created_at": "2026-12-29T09:00:00.000Z",
+      "brand": "ASUS",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 3,
+    "fields": {
+      "title": "مادربرد MSI PRO B760M-A",
+      "category": "motherboard",
+      "price": 8900000,
+      "city": "شیراز",
+      "condition": "new",
+      "description": "مادربرد آکبند مناسب پردازنده‌های نسل ۱۲ و ۱۳ اینتل.",
+      "created_at": "2026-12-29T08:00:00.000Z",
+      "brand": "MSI",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 4,
+    "fields": {
+      "title": "رم Corsair Vengeance 32GB DDR4",
+      "category": "ram",
+      "price": 4750000,
+      "city": "تهران",
+      "condition": "new",
+      "description": "کیت دو کاناله ۱۶×۲ گیگابایت با فرکانس ۳۲۰۰ مگاهرتز.",
+      "created_at": "2026-12-29T07:00:00.000Z",
+      "brand": "Corsair",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 5,
+    "fields": {
+      "title": "حافظه Samsung 980 PRO 1TB",
+      "category": "storage",
+      "price": 5200000,
+      "city": "مشهد",
+      "condition": "used",
+      "description": "حافظه NVMe یک ترابایت، سالم و مناسب ارتقای سیستم.",
+      "created_at": "2026-12-29T06:00:00.000Z",
+      "brand": "Samsung",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 6,
+    "fields": {
+      "title": "پاور Cooler Master MWE 650W",
+      "category": "power",
+      "price": 3900000,
+      "city": "کرج",
+      "condition": "new",
+      "description": "منبع تغذیه ۶۵۰ وات با گواهی 80 Plus Bronze.",
+      "created_at": "2026-12-29T05:00:00.000Z",
+      "brand": "Cooler Master",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 7,
+    "fields": {
+      "title": "کیس Green Z5 SURENA",
+      "category": "case",
+      "price": 4650000,
+      "city": "تبریز",
+      "condition": "used",
+      "description": "کیس تمیز دارای پنل شیشه‌ای و فن‌های RGB.",
+      "created_at": "2026-12-29T04:00:00.000Z",
+      "brand": "Green",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 8,
+    "fields": {
+      "title": "مانیتور LG UltraGear 24GN60R",
+      "category": "monitor",
+      "price": 11700000,
+      "city": "تهران",
+      "condition": "used",
+      "description": "مانیتور ۲۴ اینچی IPS با نرخ نوسازی ۱۴۴ هرتز.",
+      "created_at": "2026-12-29T03:00:00.000Z",
+      "brand": "LG",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 9,
+    "fields": {
+      "title": "لپ‌تاپ Lenovo IdeaPad Gaming 3",
+      "category": "laptop",
+      "price": 42500000,
+      "city": "رشت",
+      "condition": "used",
+      "description": "مناسب بازی و برنامه‌نویسی، همراه شارژر اصلی.",
+      "created_at": "2026-12-29T02:00:00.000Z",
+      "brand": "Lenovo",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 10,
+    "fields": {
+      "title": "کیبورد مکانیکال Redragon K552",
+      "category": "accessories",
+      "price": 2150000,
+      "city": "قم",
+      "condition": "new",
+      "description": "کیبورد مکانیکال جمع‌وجور با نور پس‌زمینه.",
+      "created_at": "2026-12-29T01:00:00.000Z",
+      "brand": "Redragon",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 11,
+    "fields": {
+      "title": "پردازنده AMD Ryzen 5 5600",
+      "category": "cpu",
+      "price": 8100000,
+      "city": "مشهد",
+      "condition": "new",
+      "description": "پردازنده شش هسته‌ای همراه خنک‌کننده اصلی.",
+      "created_at": "2026-12-29T00:00:00.000Z",
+      "brand": "AMD",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 12,
+    "fields": {
+      "title": "کارت گرافیک Gigabyte RX 6600",
+      "category": "gpu",
+      "price": 13900000,
+      "city": "کرج",
+      "condition": "used",
+      "description": "کارت هشت گیگابایتی مناسب بازی در رزولوشن Full HD.",
+      "created_at": "2026-12-28T23:00:00.000Z",
+      "brand": "Gigabyte",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 13,
+    "fields": {
+      "title": "مادربرد ASUS TUF B550-PLUS",
+      "category": "motherboard",
+      "price": 8600000,
+      "city": "تهران",
+      "condition": "used",
+      "description": "مادربرد سالم با سوکت AM4، همراه جعبه.",
+      "created_at": "2026-12-28T22:00:00.000Z",
+      "brand": "ASUS",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 14,
+    "fields": {
+      "title": "رم Kingston Fury Beast 16GB DDR5",
+      "category": "ram",
+      "price": 3850000,
+      "city": "یزد",
+      "condition": "new",
+      "description": "رم ۱۶ گیگابایتی با فرکانس ۵۲۰۰ مگاهرتز.",
+      "created_at": "2026-12-28T21:00:00.000Z",
+      "brand": "Kingston",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 15,
+    "fields": {
+      "title": "حافظه WD Blue SN580 500GB",
+      "category": "storage",
+      "price": 2450000,
+      "city": "شیراز",
+      "condition": "new",
+      "description": "حافظه M.2 آکبند برای لپ‌تاپ و کامپیوتر.",
+      "created_at": "2026-12-28T20:00:00.000Z",
+      "brand": "WD",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 16,
+    "fields": {
+      "title": "پاور Corsair RM750x",
+      "category": "power",
+      "price": 6700000,
+      "city": "اصفهان",
+      "condition": "used",
+      "description": "منبع تغذیه ۷۵۰ وات ماژولار با گواهی Gold.",
+      "created_at": "2026-12-28T19:00:00.000Z",
+      "brand": "Corsair",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 17,
+    "fields": {
+      "title": "خنک‌کننده DeepCool AK400",
+      "category": "case",
+      "price": 2750000,
+      "city": "اهواز",
+      "condition": "new",
+      "description": "خنک‌کننده بادی با فن ۱۲۰ میلی‌متری.",
+      "created_at": "2026-12-28T18:00:00.000Z",
+      "brand": "DeepCool",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 18,
+    "fields": {
+      "title": "مانیتور Samsung Odyssey G5 27",
+      "category": "monitor",
+      "price": 16400000,
+      "city": "تبریز",
+      "condition": "used",
+      "description": "مانیتور ۲۷ اینچی QHD مناسب بازی و کار.",
+      "created_at": "2026-12-28T17:00:00.000Z",
+      "brand": "Samsung",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 19,
+    "fields": {
+      "title": "لپ‌تاپ ASUS VivoBook 15",
+      "category": "laptop",
+      "price": 31900000,
+      "city": "تهران",
+      "condition": "used",
+      "description": "لپ‌تاپ مناسب کار و دانشگاه با حافظه SSD و شارژر اصلی.",
+      "created_at": "2026-12-28T16:00:00.000Z",
+      "brand": "ASUS",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisement",
+    "pk": 20,
+    "fields": {
+      "title": "ماوس Logitech G502 HERO",
+      "category": "accessories",
+      "price": 2950000,
+      "city": "کرمان",
+      "condition": "new",
+      "description": "ماوس گیمینگ سیمی با دکمه‌های قابل تنظیم.",
+      "created_at": "2026-12-28T15:00:00.000Z",
+      "brand": "Logitech",
+      "is_demo": true
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 1,
+    "fields": {
+      "advertisement": 1,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 2,
+    "fields": {
+      "advertisement": 1,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 1,
+    "fields": {
+      "advertisement": 1,
+      "name": "مدل",
+      "value": "Core i5-12400F",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 2,
+    "fields": {
+      "advertisement": 1,
+      "name": "هسته / رشته",
+      "value": "6 / 12",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 3,
+    "fields": {
+      "advertisement": 1,
+      "name": "سوکت",
+      "value": "LGA 1700",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 3,
+    "fields": {
+      "advertisement": 2,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 4,
+    "fields": {
+      "advertisement": 2,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 4,
+    "fields": {
+      "advertisement": 2,
+      "name": "مدل",
+      "value": "RTX 3060",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 5,
+    "fields": {
+      "advertisement": 2,
+      "name": "حافظه گرافیکی",
+      "value": "12GB GDDR6",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 6,
+    "fields": {
+      "advertisement": 2,
+      "name": "رابط",
+      "value": "PCIe 4.0",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 5,
+    "fields": {
+      "advertisement": 3,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 6,
+    "fields": {
+      "advertisement": 3,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 7,
+    "fields": {
+      "advertisement": 3,
+      "name": "چیپ‌ست",
+      "value": "B760",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 8,
+    "fields": {
+      "advertisement": 3,
+      "name": "سوکت",
+      "value": "LGA 1700",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 9,
+    "fields": {
+      "advertisement": 3,
+      "name": "فرم‌فکتور",
+      "value": "Micro-ATX",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 7,
+    "fields": {
+      "advertisement": 4,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 8,
+    "fields": {
+      "advertisement": 4,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 10,
+    "fields": {
+      "advertisement": 4,
+      "name": "ظرفیت",
+      "value": "32GB (2×16GB)",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 11,
+    "fields": {
+      "advertisement": 4,
+      "name": "نوع حافظه",
+      "value": "DDR4",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 12,
+    "fields": {
+      "advertisement": 4,
+      "name": "فرکانس",
+      "value": "3200MHz",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 9,
+    "fields": {
+      "advertisement": 5,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 10,
+    "fields": {
+      "advertisement": 5,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 13,
+    "fields": {
+      "advertisement": 5,
+      "name": "ظرفیت",
+      "value": "1TB",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 14,
+    "fields": {
+      "advertisement": 5,
+      "name": "رابط",
+      "value": "NVMe PCIe 4.0",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 15,
+    "fields": {
+      "advertisement": 5,
+      "name": "فرم‌فکتور",
+      "value": "M.2 2280",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 11,
+    "fields": {
+      "advertisement": 6,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 12,
+    "fields": {
+      "advertisement": 6,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 16,
+    "fields": {
+      "advertisement": 6,
+      "name": "توان",
+      "value": "650W",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 17,
+    "fields": {
+      "advertisement": 6,
+      "name": "گواهی",
+      "value": "80 Plus Bronze",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 18,
+    "fields": {
+      "advertisement": 6,
+      "name": "فرم‌فکتور",
+      "value": "ATX",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 13,
+    "fields": {
+      "advertisement": 7,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 14,
+    "fields": {
+      "advertisement": 7,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 19,
+    "fields": {
+      "advertisement": 7,
+      "name": "مدل",
+      "value": "Z5 SURENA",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 20,
+    "fields": {
+      "advertisement": 7,
+      "name": "پنل",
+      "value": "شیشه‌ای",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 21,
+    "fields": {
+      "advertisement": 7,
+      "name": "نورپردازی",
+      "value": "RGB",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 15,
+    "fields": {
+      "advertisement": 8,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 16,
+    "fields": {
+      "advertisement": 8,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 22,
+    "fields": {
+      "advertisement": 8,
+      "name": "اندازه",
+      "value": "24 اینچ",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 23,
+    "fields": {
+      "advertisement": 8,
+      "name": "پنل",
+      "value": "IPS",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 24,
+    "fields": {
+      "advertisement": 8,
+      "name": "نرخ نوسازی",
+      "value": "144Hz",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 17,
+    "fields": {
+      "advertisement": 9,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 18,
+    "fields": {
+      "advertisement": 9,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 25,
+    "fields": {
+      "advertisement": 9,
+      "name": "سری",
+      "value": "IdeaPad Gaming 3",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 26,
+    "fields": {
+      "advertisement": 9,
+      "name": "حافظه ذخیره‌سازی",
+      "value": "SSD",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 27,
+    "fields": {
+      "advertisement": 9,
+      "name": "کاربری",
+      "value": "گیمینگ",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 19,
+    "fields": {
+      "advertisement": 10,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 20,
+    "fields": {
+      "advertisement": 10,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 28,
+    "fields": {
+      "advertisement": 10,
+      "name": "مدل",
+      "value": "K552",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 29,
+    "fields": {
+      "advertisement": 10,
+      "name": "نوع",
+      "value": "مکانیکال",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 30,
+    "fields": {
+      "advertisement": 10,
+      "name": "اتصال",
+      "value": "سیمی",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 21,
+    "fields": {
+      "advertisement": 11,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 22,
+    "fields": {
+      "advertisement": 11,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 31,
+    "fields": {
+      "advertisement": 11,
+      "name": "مدل",
+      "value": "Ryzen 5 5600",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 32,
+    "fields": {
+      "advertisement": 11,
+      "name": "هسته / رشته",
+      "value": "6 / 12",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 33,
+    "fields": {
+      "advertisement": 11,
+      "name": "سوکت",
+      "value": "AM4",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 23,
+    "fields": {
+      "advertisement": 12,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 24,
+    "fields": {
+      "advertisement": 12,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 34,
+    "fields": {
+      "advertisement": 12,
+      "name": "مدل",
+      "value": "RX 6600",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 35,
+    "fields": {
+      "advertisement": 12,
+      "name": "حافظه گرافیکی",
+      "value": "8GB GDDR6",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 36,
+    "fields": {
+      "advertisement": 12,
+      "name": "رابط",
+      "value": "PCIe 4.0",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 25,
+    "fields": {
+      "advertisement": 13,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 26,
+    "fields": {
+      "advertisement": 13,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 37,
+    "fields": {
+      "advertisement": 13,
+      "name": "چیپ‌ست",
+      "value": "B550",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 38,
+    "fields": {
+      "advertisement": 13,
+      "name": "سوکت",
+      "value": "AM4",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 39,
+    "fields": {
+      "advertisement": 13,
+      "name": "فرم‌فکتور",
+      "value": "ATX",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 27,
+    "fields": {
+      "advertisement": 14,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 28,
+    "fields": {
+      "advertisement": 14,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 40,
+    "fields": {
+      "advertisement": 14,
+      "name": "ظرفیت",
+      "value": "16GB",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 41,
+    "fields": {
+      "advertisement": 14,
+      "name": "نوع حافظه",
+      "value": "DDR5",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 42,
+    "fields": {
+      "advertisement": 14,
+      "name": "فرکانس",
+      "value": "5200MHz",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 29,
+    "fields": {
+      "advertisement": 15,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 30,
+    "fields": {
+      "advertisement": 15,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 43,
+    "fields": {
+      "advertisement": 15,
+      "name": "ظرفیت",
+      "value": "500GB",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 44,
+    "fields": {
+      "advertisement": 15,
+      "name": "رابط",
+      "value": "NVMe PCIe 4.0",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 45,
+    "fields": {
+      "advertisement": 15,
+      "name": "فرم‌فکتور",
+      "value": "M.2 2280",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 31,
+    "fields": {
+      "advertisement": 16,
+      "image": "ads/demo/gpu.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 32,
+    "fields": {
+      "advertisement": 16,
+      "image": "ads/demo/setup.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 46,
+    "fields": {
+      "advertisement": 16,
+      "name": "توان",
+      "value": "750W",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 47,
+    "fields": {
+      "advertisement": 16,
+      "name": "گواهی",
+      "value": "80 Plus Gold",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 48,
+    "fields": {
+      "advertisement": 16,
+      "name": "کابل‌ها",
+      "value": "ماژولار",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 33,
+    "fields": {
+      "advertisement": 17,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 34,
+    "fields": {
+      "advertisement": 17,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 49,
+    "fields": {
+      "advertisement": 17,
+      "name": "مدل",
+      "value": "AK400",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 50,
+    "fields": {
+      "advertisement": 17,
+      "name": "نوع",
+      "value": "خنک‌کننده بادی",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 51,
+    "fields": {
+      "advertisement": 17,
+      "name": "اندازه فن",
+      "value": "120mm",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 35,
+    "fields": {
+      "advertisement": 18,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 36,
+    "fields": {
+      "advertisement": 18,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 52,
+    "fields": {
+      "advertisement": 18,
+      "name": "اندازه",
+      "value": "27 اینچ",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 53,
+    "fields": {
+      "advertisement": 18,
+      "name": "وضوح",
+      "value": "QHD",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 54,
+    "fields": {
+      "advertisement": 18,
+      "name": "پنل",
+      "value": "خمیده",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 37,
+    "fields": {
+      "advertisement": 19,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 38,
+    "fields": {
+      "advertisement": 19,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 55,
+    "fields": {
+      "advertisement": 19,
+      "name": "سری",
+      "value": "VivoBook 15",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 56,
+    "fields": {
+      "advertisement": 19,
+      "name": "حافظه ذخیره‌سازی",
+      "value": "SSD",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 57,
+    "fields": {
+      "advertisement": 19,
+      "name": "کاربری",
+      "value": "روزمره",
+      "position": 2
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 39,
+    "fields": {
+      "advertisement": 20,
+      "image": "ads/demo/setup.jpg",
+      "position": 0,
+      "source_url": "https://commons.wikimedia.org/wiki/File:RGB_desktop_computer_setup_with_keyboard_and_monitor.jpg",
+      "credit": "SankalpSasnur / CC0 1.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementimage",
+    "pk": 40,
+    "fields": {
+      "advertisement": 20,
+      "image": "ads/demo/gpu.jpg",
+      "position": 1,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zotac_GeForce_RTX_3060_12GB_VRAM_LHR_video_card.jpg",
+      "credit": "Qurren / CC BY-SA 4.0 (resized)"
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 58,
+    "fields": {
+      "advertisement": 20,
+      "name": "مدل",
+      "value": "G502 HERO",
+      "position": 0
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 59,
+    "fields": {
+      "advertisement": 20,
+      "name": "اتصال",
+      "value": "سیمی",
+      "position": 1
+    }
+  },
+  {
+    "model": "core.advertisementspecification",
+    "pk": 60,
+    "fields": {
+      "advertisement": 20,
+      "name": "نوع",
+      "value": "گیمینگ",
+      "position": 2
+    }
+  }
+]

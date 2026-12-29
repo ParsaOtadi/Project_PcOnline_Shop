@@ -1,0 +1,21 @@
+{
+  "name": "project_pc_shop",
+  "version": "1.0.0",
+  "description": "PC Online local frontend assets",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/copy-assets.cjs && tailwindcss -i ./static/css/input.css -o ./static/dist/app.css --minify",
+    "watch": "node scripts/copy-assets.cjs && tailwindcss -i ./static/css/input.css -o ./static/dist/app.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/vazirmatn": "6.0.1",
+    "@tailwindcss/cli": "4.3.5",
+    "lucide": "1.96.0",
+    "tailwindcss": "4.3.5",
+    "toastify-js": "1.12.0"
+  }
+}

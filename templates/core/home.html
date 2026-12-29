@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="relative isolate overflow-hidden px-5 py-20 sm:py-28">
+  <div class="absolute inset-x-0 top-0 -z-10 mx-auto h-72 max-w-4xl rounded-full bg-brand-400/10 blur-[100px]"></div>
+  <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-24">
+    <div>
+      <h1 class="text-4xl leading-[1.6] font-bold tracking-tight sm:text-5xl lg:text-6xl">دنیای قطعات کامپیوتر،<br><span class="text-brand-700 dark:text-brand-400">یک قدم نزدیک‌تر.</span></h1>
+      <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 dark:text-slate-400">پی‌سی آنلاین، فضایی برای خرید و فروش قطعات کامپیوتر. برای شروع، با شماره موبایل خود وارد شوید.</p>
+      {% if user.is_authenticated %}<p class="mt-8 inline-flex items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/10 px-5 py-3 font-semibold text-brand-700 dark:text-brand-400"><i data-lucide="circle-check" class="size-5"></i> خوش آمدید، {{ user.first_name }}</p>{% else %}<a class="btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
+      <a href="#categories" class="mt-4 inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-slate-600 transition hover:text-brand-700 dark:text-slate-300 dark:hover:text-brand-400">مرور دسته‌بندی‌ها <i data-lucide="arrow-down" class="size-4"></i></a>
+    </div>
+    <div class="panel relative mx-auto grid aspect-square w-full max-w-md place-items-center overflow-hidden p-8">
+      <div class="absolute inset-8 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700"></div>
+      <div class="absolute inset-16 rounded-full border border-brand-500/20"></div>
+      <div class="absolute inset-24 rounded-full bg-brand-400/10 blur-2xl"></div>
+      <div class="relative grid size-38 place-items-center rounded-3xl border border-brand-500/40 bg-brand-400/10 text-brand-700 shadow-2xl shadow-brand-500/15 dark:text-brand-400"><i data-lucide="cpu" class="size-24" stroke-width="1"></i></div>
+      <div class="absolute top-11 right-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="memory-stick" class="size-7"></i></div>
+      <div class="absolute bottom-11 left-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="hard-drive" class="size-7"></i></div>
+    </div>
+  </div>
+</section>
+<section id="categories" aria-labelledby="categories-title" class="scroll-mt-8 border-y border-slate-200 bg-white/70 px-5 py-14 sm:py-20 dark:border-slate-800 dark:bg-slate-950/35">
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 text-sm font-bold text-brand-700 dark:text-brand-400"><i data-lucide="layout-grid" class="size-4"></i> دسته‌بندی‌ها</div>
+        <h2 id="categories-title" class="text-2xl font-bold sm:text-3xl">دنبال چه قطعه‌ای هستید؟</h2>
+        <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400">دسته موردنظرتان را انتخاب کنید و آگهی‌های مرتبط را ببینید.</p>
+      </div>
+      <a href="{% url 'core:advertisements' %}" class="inline-flex items-center gap-2 text-sm font-bold text-brand-700 hover:underline dark:text-brand-400">همه آگهی‌ها <i data-lucide="arrow-left" class="size-4"></i></a>
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+      {% for category in categories %}
+        <a href="{% url 'core:advertisements' %}?category={{ category.value }}" class="category-card group relative flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl p-4 text-center">
+          <span class="category-icon grid size-14 place-items-center rounded-2xl"><i data-lucide="{{ category.icon }}" class="size-7" stroke-width="1.7"></i></span>
+          <span class="text-sm font-bold sm:text-base">{{ category.label }}</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">{{ category.count }} آگهی</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="latest" aria-labelledby="latest-title" class="scroll-mt-8 px-5 py-14 sm:py-20">
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="mb-3 inline-flex items-center gap-2 text-sm font-bold text-brand-700 dark:text-brand-400"><i data-lucide="clock" class="size-4"></i> تازه‌های بازار</div>
+        <h2 id="latest-title" class="text-2xl font-bold sm:text-3xl">آخرین آگهی‌ها</h2>
+        <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">{{ visible_count }} آگهی در این بخش</p>
+      </div>
+      <a href="{% url 'core:advertisements' %}" class="btn-secondary">مشاهده همه <i data-lucide="arrow-left" class="size-4"></i></a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {% for ad in advertisements %}
+        {% include 'includes/ad_card.html' %}
+      {% empty %}
+        <div class="col-span-full rounded-2xl border border-dashed border-slate-300 py-12 text-center dark:border-slate-700">
+          <i data-lucide="package-open" class="mx-auto mb-4 size-9 text-brand-700 dark:text-brand-400"></i>
+          <p class="font-bold">هنوز آگهی‌ای در این بخش ثبت نشده است.</p>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="mt-8 text-center"><a class="btn-secondary" href="{% url 'core:advertisements' %}">مشاهده همه {{ visible_count }} آگهی <i data-lucide="arrow-left" class="size-4"></i></a></div>
+  </div>
+</section>
+
+<section id="about" aria-labelledby="about-title" class="px-5 pb-14 sm:pb-20">
+  <div class="relative isolate mx-auto grid max-w-6xl gap-10 overflow-hidden rounded-3xl border border-brand-500/25 bg-white p-7 sm:p-12 lg:grid-cols-[1.25fr_0.75fr] lg:items-center dark:bg-slate-900">
+    <div class="absolute -top-20 -left-20 -z-10 size-80 rounded-full bg-brand-400/10 blur-3xl"></div>
+    <div>
+      <div class="mb-4 inline-flex items-center gap-2 text-sm font-bold text-brand-700 dark:text-brand-400"><i data-lucide="info" class="size-4"></i> درباره پی‌سی آنلاین</div>
+      <h2 id="about-title" class="text-2xl leading-relaxed font-bold sm:text-3xl">جایی برای علاقه‌مندان دنیای کامپیوتر</h2>
+      <p class="mt-4 max-w-xl leading-8 text-slate-600 dark:text-slate-400">پی‌سی آنلاین بازار تخصصی خرید و فروش قطعات کامپیوتر است. هدف ما ایجاد فضایی ساده و کاربردی است تا علاقه‌مندان سخت‌افزار، خریداران و فروشندگان بتوانند قطعات نو و کارکرده را راحت‌تر پیدا کنند و با یکدیگر ارتباط بگیرند.</p>
+      <a href="#categories" class="btn-primary mt-6">شروع گشت‌وگذار <i data-lucide="arrow-left" class="size-4"></i></a>
+    </div>
+    <div class="grid gap-4">
+      <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-950/40"><span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="cpu" class="size-6"></i></span><div><h3 class="text-sm font-bold">تمرکز بر سخت‌افزار</h3><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">از قطعات تخصصی تا تجهیزات جانبی</p></div></div>
+      <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-950/40"><span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="search" class="size-6"></i></span><div><h3 class="text-sm font-bold">پیدا کردن آسان قطعات</h3><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">مرور آگهی‌ها بر اساس دسته‌بندی</p></div></div>
+      <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-950/40"><span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="handshake" class="size-6"></i></span><div><h3 class="text-sm font-bold">جامعه دوست‌داران تکنولوژی</h3><p class="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">بازاری برای خرید و فروش قطعات نو و کارکرده</p></div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

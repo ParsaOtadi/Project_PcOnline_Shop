@@ -1,0 +1,35 @@
+@import "tailwindcss";
+@source "../../templates";
+@source "../js";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme {
+  --font-sans: Vazirmatn, sans-serif;
+  --color-brand-400: #32e5d4;
+  --color-brand-500: #17c5b7;
+  --color-brand-700: #0e827c;
+}
+@layer base {
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  input, select { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white; }
+}
+@layer components {
+  .btn-primary { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-400 px-5 py-3 font-bold text-slate-950 transition hover:bg-brand-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-secondary { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-500 dark:border-slate-700 dark:text-slate-200; }
+  .panel { @apply rounded-3xl border border-slate-200 bg-white/95 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-black/25; }
+  .category-card { @apply border border-slate-200 bg-white transition duration-300 outline-brand-500 outline-offset-4 focus-visible:outline-2 dark:border-slate-800 dark:bg-slate-900; }
+  .category-icon { @apply bg-brand-400/10 text-brand-700 ring-1 ring-brand-500/15 transition duration-300 dark:text-brand-400; }
+  .category-card:hover, .category-card:focus-visible, .category-card.category-selected { @apply -translate-y-1 border-brand-500/70 bg-brand-400/5 shadow-lg shadow-brand-500/10 dark:bg-brand-400/10; }
+  .category-card:hover .category-icon, .category-card:focus-visible .category-icon, .category-card.category-selected .category-icon { @apply scale-110 bg-brand-400 ring-brand-500/30; color: #090e18; }
+  .category-icon svg { stroke: currentColor; }
+  .gallery-thumb[aria-pressed='true'] { @apply border-brand-500 ring-2 ring-brand-500/35; }
+  .ad-visual { background: radial-gradient(ellipse at center, var(--color-brand-400) 0%, transparent 65%); background: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-brand-400) 14%, transparent), transparent 70%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-card, .category-icon, .ad-card, .ad-icon { transition: none; transform: none !important; }
+}
+.toastify { @apply rounded-xl border border-slate-600 bg-slate-900 text-right text-white shadow-xl; background-image: none; }
+.toast-success { border-inline-start: 4px solid #22c55e; }
+.toast-error { border-inline-start: 4px solid #ef4444; }
+.toast-warning { border-inline-start: 4px solid #f59e0b; }
+.toast-info { border-inline-start: 4px solid #38bdf8; }

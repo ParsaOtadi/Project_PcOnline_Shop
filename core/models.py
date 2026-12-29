@@ -1,0 +1,91 @@
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+
+
+class Category(models.TextChoices):
+    CPU = 'cpu', 'پردازنده'
+    GPU = 'gpu', 'کارت گرافیک'
+    MOTHERBOARD = 'motherboard', 'مادربرد'
+    RAM = 'ram', 'حافظه رم'
+    STORAGE = 'storage', 'حافظه ذخیره‌سازی'
+    POWER = 'power', 'منبع تغذیه'
+    CASE = 'case', 'کیس و خنک‌کننده'
+    MONITOR = 'monitor', 'مانیتور'
+    LAPTOP = 'laptop', 'لپ‌تاپ'
+    ACCESSORIES = 'accessories', 'لوازم جانبی'
+
+
+CATEGORY_ICONS = {
+    Category.CPU: 'cpu', Category.GPU: 'gpu',
+    Category.MOTHERBOARD: 'circuit-board', Category.RAM: 'memory-stick',
+    Category.STORAGE: 'hard-drive', Category.POWER: 'power',
+    Category.CASE: 'pc-case', Category.MONITOR: 'monitor',
+    Category.LAPTOP: 'laptop', Category.ACCESSORIES: 'keyboard',
+}
+
+
+class Advertisement(models.Model):
+    class Condition(models.TextChoices):
+        NEW = 'new', 'نو'
+        USED = 'used', 'کارکرده'
+
+    title = models.CharField('عنوان', max_length=160)
+    brand = models.CharField('برند', max_length=80, blank=True, db_index=True)
+    category = models.CharField('دسته‌بندی', max_length=20, choices=Category.choices)
+    price = models.PositiveBigIntegerField('قیمت (تومان)')
+    city = models.CharField('شهر', max_length=80)
+    condition = models.CharField('وضعیت کالا', max_length=10, choices=Condition.choices)
+    description = models.TextField('توضیحات')
+    is_demo = models.BooleanField('آگهی نمونه', default=False)
+    created_at = models.DateTimeField('زمان ثبت', default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        verbose_name = 'آگهی'
+        verbose_name_plural = 'آگهی‌ها'
+
+    @property
+    def icon(self):
+        return CATEGORY_ICONS[self.category]
+
+    @property
+    def formatted_price(self):
+        return f'{self.price:,}'.translate(str.maketrans('0123456789,', '۰۱۲۳۴۵۶۷۸۹٬'))
+
+    def __str__(self):
+        return self.title
+
+
+class AdvertisementImage(models.Model):
+    advertisement = models.ForeignKey(Advertisement, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField('تصویر', upload_to='ads/%Y/%m/')
+    position = models.PositiveSmallIntegerField('ترتیب', default=0)
+    source_url = models.URLField('منبع تصویر', blank=True)
+    credit = models.CharField('اعتبار تصویر', max_length=255, blank=True)
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = 'تصویر آگهی'
+        verbose_name_plural = 'تصاویر آگهی'
+
+
+class AdvertisementSpecification(models.Model):
+    advertisement = models.ForeignKey(Advertisement, on_delete=models.CASCADE, related_name='specifications')
+    name = models.CharField('نام مشخصه', max_length=100)
+    value = models.CharField('مقدار', max_length=250)
+    position = models.PositiveSmallIntegerField('ترتیب', default=0)
+
+    class Meta:
+        ordering = ['position', 'pk']
+        verbose_name = 'مشخصه فنی'
+        verbose_name_plural = 'مشخصات فنی'
+
+
+class Favorite(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='favorite_ads')
+    advertisement = models.ForeignKey(Advertisement, on_delete=models.CASCADE, related_name='favorites')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'advertisement'], name='unique_user_favorite')]
