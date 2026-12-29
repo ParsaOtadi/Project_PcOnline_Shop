@@ -5,7 +5,6 @@
       <span class="whitespace-nowrap text-base tracking-tight sm:text-xl">پی‌سی <span class="text-brand-700 dark:text-brand-400">آنلاین</span></span>
     </a>
     <div class="flex items-center gap-2 sm:gap-3">
-      <a href="{% url 'core:advertisements' %}" class="hidden items-center gap-2 text-sm font-semibold text-slate-600 hover:text-brand-700 md:inline-flex dark:text-slate-300 dark:hover:text-brand-400"><i data-lucide="layout-grid" class="size-4"></i> آگهی‌ها</a>
       <a href="{% url 'core:favorites' %}" class="btn-secondary !p-3" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها"><i data-lucide="heart" class="size-5"></i></a>
       <button type="button" class="btn-secondary !p-3" data-theme-toggle aria-label="تغییر تم"><i data-sun data-lucide="sun" class="size-5"></i><i data-moon data-lucide="moon" class="hidden size-5"></i></button>
       {% if user.is_authenticated %}

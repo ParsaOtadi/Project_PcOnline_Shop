@@ -6,16 +6,26 @@
     <div>
       <h1 class="text-4xl leading-[1.6] font-bold tracking-tight sm:text-5xl lg:text-6xl">دنیای قطعات کامپیوتر،<br><span class="text-brand-700 dark:text-brand-400">یک قدم نزدیک‌تر.</span></h1>
       <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 dark:text-slate-400">پی‌سی آنلاین، فضایی برای خرید و فروش قطعات کامپیوتر. برای شروع، با شماره موبایل خود وارد شوید.</p>
-      {% if user.is_authenticated %}<p class="mt-8 inline-flex items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/10 px-5 py-3 font-semibold text-brand-700 dark:text-brand-400"><i data-lucide="circle-check" class="size-5"></i> خوش آمدید، {{ user.first_name }}</p>{% else %}<a class="btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
-      <a href="#categories" class="mt-4 inline-flex min-h-12 items-center gap-2 px-4 text-sm font-bold text-slate-600 transition hover:text-brand-700 dark:text-slate-300 dark:hover:text-brand-400">مرور دسته‌بندی‌ها <i data-lucide="arrow-down" class="size-4"></i></a>
+      {% if user.is_authenticated %}
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <p class="inline-flex min-h-12 items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/10 px-5 py-3 font-semibold text-brand-700 dark:text-brand-400"><i data-lucide="circle-check" class="size-5 shrink-0" aria-hidden="true"></i> خوش آمدید، {{ user.first_name }}</p>
+          <button type="button" class="hero-add-ad btn-primary">
+            <span class="grid size-7 place-items-center rounded-lg bg-slate-950/10" aria-hidden="true"><i data-lucide="plus" class="size-5"></i></span>
+            افزودن آگهی
+          </button>
+        </div>
+      {% else %}<a class="btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
     </div>
-    <div class="panel relative mx-auto grid aspect-square w-full max-w-md place-items-center overflow-hidden p-8">
-      <div class="absolute inset-8 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700"></div>
-      <div class="absolute inset-16 rounded-full border border-brand-500/20"></div>
-      <div class="absolute inset-24 rounded-full bg-brand-400/10 blur-2xl"></div>
-      <div class="relative grid size-38 place-items-center rounded-3xl border border-brand-500/40 bg-brand-400/10 text-brand-700 shadow-2xl shadow-brand-500/15 dark:text-brand-400"><i data-lucide="cpu" class="size-24" stroke-width="1"></i></div>
-      <div class="absolute top-11 right-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="memory-stick" class="size-7"></i></div>
-      <div class="absolute bottom-11 left-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="hard-drive" class="size-7"></i></div>
+    <div class="hero-visual panel relative mx-auto grid aspect-square w-full max-w-md place-items-center overflow-hidden p-8">
+      <div class="hero-grid absolute inset-8 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700"></div>
+      <div class="hero-orbit hero-orbit-one absolute inset-16 rounded-full border border-brand-500/20"></div>
+      <div class="hero-orbit hero-orbit-two absolute inset-24 rounded-full border border-brand-400/15"></div>
+      <div class="hero-glow absolute inset-24 rounded-full bg-brand-400/10 blur-2xl"></div>
+      <div class="hero-core relative grid size-38 place-items-center rounded-3xl border border-brand-500/40 bg-brand-400/10 text-brand-700 shadow-2xl shadow-brand-500/15 dark:text-brand-400"><i data-lucide="cpu" class="size-24" stroke-width="1"></i></div>
+      <div class="hero-float hero-float-memory absolute top-11 right-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="memory-stick" class="size-7"></i></div>
+      <div class="hero-float hero-float-drive absolute bottom-11 left-11 rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="hard-drive" class="size-7"></i></div>
+      <span class="hero-spark hero-spark-one absolute right-1/4 top-1/4"></span>
+      <span class="hero-spark hero-spark-two absolute bottom-1/4 left-1/4"></span>
     </div>
   </div>
 </section>
