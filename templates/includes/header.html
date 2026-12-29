@@ -9,8 +9,7 @@
       <a href="{% url 'core:favorites' %}" class="btn-secondary !p-3" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها"><i data-lucide="heart" class="size-5"></i></a>
       <button type="button" class="btn-secondary !p-3" data-theme-toggle aria-label="تغییر تم"><i data-sun data-lucide="sun" class="size-5"></i><i data-moon data-lucide="moon" class="hidden size-5"></i></button>
       {% if user.is_authenticated %}
-        <span class="hidden max-w-40 truncate text-sm font-semibold sm:block">{{ user.get_full_name|default:user.phone }}</span>
-        <form action="{% url 'accounts:logout' %}" method="post">{% csrf_token %}<button class="btn-secondary" type="submit"><i data-lucide="log-out" class="size-4"></i> خروج</button></form>
+        <form action="{% url 'accounts:logout' %}" method="post" data-logout-form>{% csrf_token %}<button class="btn-secondary !p-3" type="submit" aria-label="خروج از حساب کاربری" title="خروج از حساب کاربری"><i data-lucide="log-out" class="size-5" aria-hidden="true"></i></button></form>
       {% else %}
         <a href="{% url 'accounts:login' %}" class="btn-secondary"><i data-lucide="user-round" class="size-4"></i> ورود</a>
       {% endif %}

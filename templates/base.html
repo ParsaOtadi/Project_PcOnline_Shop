@@ -18,10 +18,12 @@
   {% include 'includes/messages.html' %}
   <main class="flex-1">{% block content %}{% endblock %}</main>
   {% include 'includes/footer.html' %}
+  {% include 'includes/logout_dialog.html' %}
   <script defer src="{% static 'dist/lucide.js' %}"></script>
   <script defer src="{% static 'dist/toastify.js' %}"></script>
   <script defer src="{% static 'js/app.js' %}"></script>
   <script defer src="{% static 'js/toast.js' %}"></script>
+  <script defer src="{% static 'js/logout.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
