@@ -24,7 +24,7 @@ def home(request):
     ]
     return render(request, 'core/home.html', {
         'categories': categories,
-        'advertisements': ads.prefetch_related('images')[:8],
+        'advertisements': ads.prefetch_related('images')[:12],
         'visible_count': sum(counts.values()),
     })
 

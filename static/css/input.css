@@ -167,3 +167,8 @@
 @media (prefers-reduced-motion: reduce) {
   .listing-control, .listing-control-heading, .listing-control-chevron { transition: none; }
 }
+
+/* Keep the home feed at eight cards below the four-column desktop layout. */
+@media (width < 64rem) {
+  #latest .ad-card:nth-child(n + 9) { display: none; }
+}

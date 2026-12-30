@@ -10,10 +10,11 @@
   <link rel="stylesheet" href="{% static 'dist/vazirmatn-600.css' %}">
   <link rel="stylesheet" href="{% static 'dist/vazirmatn-700.css' %}">
   <link rel="stylesheet" href="{% static 'dist/toastify.css' %}">
-  <link rel="stylesheet" href="{% static 'dist/app.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/app.css' %}?v=latest-12">
+  <link rel="stylesheet" href="{% static 'css/market-footer.css' %}?v=4">
   {% block head %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#090e18] dark:text-slate-100">
+<body id="page-top" class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#090e18] dark:text-slate-100">
   {% include 'includes/header.html' %}
   {% include 'includes/messages.html' %}
   <main class="flex-1">{% block content %}{% endblock %}</main>

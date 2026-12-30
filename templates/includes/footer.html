@@ -1,1 +1,47 @@
-<footer class="border-t border-slate-200 py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">پی‌سی آنلاین · بازار تخصصی قطعات کامپیوتر</footer>
+<footer class="market-footer" aria-label="پاورقی سایت">
+  <div class="market-footer__wrap">
+    <div class="market-footer__grid">
+      <div class="market-footer__brand">
+        <a class="market-footer__identity" href="{% url 'core:home' %}">
+          <span class="market-footer__logo"><i data-lucide="cpu" aria-hidden="true"></i></span>
+          <span>پی‌سی <strong>آنلاین</strong></span>
+        </a>
+        <p>بازار تخصصی خرید و فروش قطعات کامپیوتر، از سخت‌افزار نو تا قطعات کارکرده.</p>
+        <a class="market-footer__cta" href="{% url 'core:advertisements' %}"><i data-lucide="search" aria-hidden="true"></i> مرور آگهی‌ها <i data-lucide="arrow-left" aria-hidden="true"></i></a>
+      </div>
+      <nav class="market-footer__nav" aria-labelledby="market-footer-nav">
+        <h2 id="market-footer-nav">دسترسی سریع</h2>
+        <ul>
+          <li><a href="{% url 'core:home' %}#page-top"><i data-lucide="house" aria-hidden="true"></i> صفحه اصلی</a></li>
+          <li><a href="{% url 'core:home' %}#categories"><i data-lucide="layout-grid" aria-hidden="true"></i> دسته‌بندی‌ها</a></li>
+          <li><a href="{% url 'core:favorites' %}"><i data-lucide="heart" aria-hidden="true"></i> علاقه‌مندی‌ها</a></li>
+          <li><a href="{% url 'core:home' %}#about"><i data-lucide="info" aria-hidden="true"></i> درباره ما</a></li>
+          <li>
+            {% if user.is_authenticated %}
+              <form action="{% url 'accounts:logout' %}" method="post" data-logout-form>
+                {% csrf_token %}
+                <button type="submit"><i data-lucide="log-out" aria-hidden="true"></i> خروج</button>
+              </form>
+            {% else %}
+              <a href="{% url 'accounts:login' %}"><i data-lucide="log-in" aria-hidden="true"></i> ورود</a>
+            {% endif %}
+          </li>
+        </ul>
+      </nav>
+      <nav class="market-footer__nav" aria-labelledby="market-footer-parts">
+        <h2 id="market-footer-parts">قطعات پرکاربرد</h2>
+        <ul>
+          <li><a href="{% url 'core:advertisements' %}?category=cpu">پردازنده</a></li>
+          <li><a href="{% url 'core:advertisements' %}?category=gpu">کارت گرافیک</a></li>
+          <li><a href="{% url 'core:advertisements' %}?category=motherboard">مادربرد</a></li>
+          <li><a href="{% url 'core:advertisements' %}?category=ram">حافظه رم</a></li>
+          <li><a href="{% url 'core:advertisements' %}?category=storage">حافظه ذخیره‌سازی</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="market-footer__bottom">
+      <p>© تمامی حقوق برای پی‌سی آنلاین محفوظ است.</p>
+      <a class="market-footer__top" href="#page-top" aria-label="بازگشت به بالای صفحه"><i data-lucide="arrow-up" aria-hidden="true"></i><span>بازگشت به بالا</span></a>
+    </div>
+  </div>
+</footer>
