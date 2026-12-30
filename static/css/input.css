@@ -172,3 +172,44 @@
 @media (width < 64rem) {
   #latest .ad-card:nth-child(n + 9) { display: none; }
 }
+@layer components {
+  [data-ad-form] textarea { @apply block w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm leading-7 text-slate-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-950/60 dark:text-white; }
+  [data-ad-form] [aria-invalid="true"] { @apply border-rose-500; }
+  [data-ad-images] { @apply absolute inset-0 size-full cursor-pointer opacity-0; }
+}
+
+@layer components {
+  .specification-grid:not([hidden]) { @apply grid gap-x-4 gap-y-5 sm:grid-cols-2; }
+  [data-preset-category]:not([hidden]) { display: contents; }
+  .custom-specification-name input { @apply min-h-0 w-full rounded-md border-transparent bg-transparent px-0 py-0 text-sm font-semibold text-slate-900 hover:border-transparent focus:border-brand-500 focus:px-1 dark:border-transparent dark:bg-transparent dark:text-slate-100; }
+  .custom-specification-name input[aria-invalid="true"] { @apply border-rose-500; }
+  .specification-add { @apply border-brand-500/45 bg-brand-400/10 text-brand-700 dark:text-brand-400 disabled:cursor-not-allowed disabled:opacity-40; }
+  .specification-remove { @apply bg-rose-500/10 text-rose-600 outline-none focus-visible:ring-2 focus-visible:ring-rose-500/50 dark:text-rose-400; }
+  [data-ad-form] :is(.btn-primary, .btn-secondary, .specification-remove) {
+    transition: background-color .22s, border-color .22s, color .22s, box-shadow .22s, transform .22s;
+  }
+  [data-ad-form] :is(.btn-primary, .btn-secondary, .specification-remove) svg { transition: transform .24s ease; }
+  .custom-specification-added { animation: specification-appear .35s ease-out both; }
+}
+
+@keyframes specification-appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-ad-form] .btn-primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 8px 24px -9px rgb(23 197 183 / 75%); }
+  [data-ad-form] .btn-primary:not(:disabled):hover svg { transform: translateX(-3px); }
+  [data-ad-form] .btn-secondary:not(:disabled):hover { transform: translateY(-2px); background: color-mix(in srgb, var(--color-brand-400) 10%, transparent); box-shadow: 0 6px 18px -10px rgb(23 197 183 / 55%); }
+  [data-ad-form] .specification-add:not(:disabled):hover { background: var(--color-brand-400); color: #090e18; border-color: var(--color-brand-500); box-shadow: 0 7px 20px -8px rgb(23 197 183 / 80%); }
+  .specification-add:not(:disabled):hover svg { transform: rotate(90deg); }
+  .specification-remove:hover { background: rgb(244 63 94 / 17%); transform: scale(1.1); box-shadow: 0 3px 10px -6px rgb(244 63 94 / 60%); }
+  .specification-remove:hover svg { transform: rotate(-8deg); }
+}
+
+[data-ad-form] :is(.btn-primary, .btn-secondary, .specification-remove):not(:disabled):active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-specification-added { animation: none; }
+  [data-ad-form] :is(.btn-primary, .btn-secondary, .specification-remove, .btn-primary svg, .btn-secondary svg, .specification-remove svg) { transition: none; transform: none !important; }
+}

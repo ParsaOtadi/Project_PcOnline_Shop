@@ -25,7 +25,7 @@ def finish_login(request, user):
         from core.models import Advertisement, Favorite
         Favorite.objects.bulk_create([
             Favorite(user=user, advertisement_id=pk)
-            for pk in Advertisement.objects.filter(pk__in=guest_favorites).values_list('pk', flat=True)
+            for pk in Advertisement.objects.filter(pk__in=guest_favorites, is_approved=True).values_list('pk', flat=True)
         ], ignore_conflicts=True)
     messages.success(request, 'با موفقیت وارد حساب خود شدید.')
     if url_has_allowed_host_and_scheme(next_url, {request.get_host()}, require_https=request.is_secure()):

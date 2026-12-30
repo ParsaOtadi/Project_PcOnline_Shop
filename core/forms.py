@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import Advertisement, Category
+from .models import Advertisement, AdvertisementSpecification, Category
 
 
 class AdvertisementFilterForm(forms.Form):
@@ -21,7 +21,7 @@ class AdvertisementFilterForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        ads = Advertisement.objects.all()
+        ads = Advertisement.objects.filter(is_approved=True)
         for field, label in [('city', 'همه شهرها'), ('brand', 'همه برندها')]:
             values = ads.exclude(**{field: ''}).order_by(field).values_list(field, flat=True).distinct()
             self.fields[field].choices = [('', label), *((value, value) for value in values)]
@@ -32,3 +32,135 @@ class AdvertisementFilterForm(forms.Form):
         if low is not None and high is not None and low > high:
             self.add_error('max_price', 'حداکثر قیمت باید از حداقل قیمت بیشتر یا برابر باشد.')
         return cleaned
+
+
+class MultipleImageInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.ImageField):
+    widget = MultipleImageInput
+
+    def clean(self, data, initial=None):
+        files = data or []
+        if len(files) > 6:
+            raise forms.ValidationError('حداکثر ۶ تصویر انتخاب کنید.')
+        images = []
+        for file in files:
+            if file.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('حجم هر تصویر باید حداکثر ۵ مگابایت باشد.')
+            image = super().clean(file, initial)
+            if image.image.format not in ('JPEG', 'PNG', 'WEBP'):
+                raise forms.ValidationError('تصاویر باید با فرمت JPG، PNG یا WEBP باشند.')
+            images.append(image)
+        return images
+
+
+class AdvertisementCreateForm(forms.ModelForm):
+    images = MultipleImageField(label='تصاویر کالا', required=False, widget=MultipleImageInput(
+        attrs={'accept': 'image/jpeg,image/png,image/webp', 'data-ad-images': ''}))
+    price = forms.IntegerField(label='قیمت (تومان)', min_value=0, max_value=10**15,
+                               widget=forms.TextInput(attrs={'inputmode': 'numeric', 'placeholder': 'مثلاً ۱۵۰۰۰۰۰۰'}))
+
+    class Meta:
+        model = Advertisement
+        fields = ('title', 'category', 'brand', 'condition', 'city', 'price', 'description')
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'مثلاً کارت گرافیک RTX 3060 ایسوس'}),
+            'brand': forms.TextInput(attrs={'placeholder': 'مثلاً ASUS'}),
+            'city': forms.TextInput(attrs={'placeholder': 'مثلاً تهران'}),
+            'description': forms.Textarea(attrs={'rows': 6, 'placeholder': 'از وضعیت کالا، مدت استفاده، گارانتی و لوازم همراه بنویسید…'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in ('category', 'condition'):
+            self.fields[field].choices = [('', 'انتخاب کنید'), *self.fields[field].choices[1:]]
+
+
+# Suggested specifications follow the hardware categories used in the marketplace.
+CATEGORY_SPECIFICATIONS = {
+    Category.CPU: (
+        ('model', 'مدل', 'Core i5-12400F'),
+        ('cores', 'هسته / رشته', '6 / 12'),
+        ('socket', 'سوکت', 'LGA 1700'),
+    ),
+    Category.GPU: (
+        ('model', 'مدل', 'RTX 3060'),
+        ('memory', 'حافظه گرافیکی', '12GB GDDR6'),
+        ('interface', 'رابط', 'PCIe 4.0'),
+    ),
+    Category.MOTHERBOARD: (
+        ('chipset', 'چیپ‌ست', 'B760'),
+        ('socket', 'سوکت', 'LGA 1700'),
+        ('form_factor', 'فرم‌فکتور', 'Micro-ATX'),
+    ),
+    Category.RAM: (
+        ('capacity', 'ظرفیت', '32GB (2×16GB)'),
+        ('memory_type', 'نوع حافظه', 'DDR5'),
+        ('frequency', 'فرکانس', '5200MHz'),
+    ),
+    Category.STORAGE: (
+        ('capacity', 'ظرفیت', '1TB'),
+        ('interface', 'رابط', 'NVMe PCIe 4.0'),
+        ('form_factor', 'فرم‌فکتور', 'M.2 2280'),
+    ),
+    Category.POWER: (
+        ('wattage', 'توان', '650W'),
+        ('certification', 'گواهی', '80 Plus Bronze'),
+        ('form_factor', 'فرم‌فکتور', 'ATX'),
+        ('cables', 'کابل‌ها', 'ماژولار'),
+    ),
+    Category.CASE: (
+        ('model', 'مدل', 'AK400'),
+        ('type', 'نوع', 'کیس یا خنک‌کننده بادی'),
+        ('fan_size', 'اندازه فن', '120mm'),
+        ('panel', 'پنل', 'شیشه‌ای'),
+        ('lighting', 'نورپردازی', 'RGB'),
+    ),
+    Category.MONITOR: (
+        ('size', 'اندازه', '27 اینچ'),
+        ('panel', 'پنل', 'IPS'),
+        ('resolution', 'وضوح', 'QHD'),
+        ('refresh_rate', 'نرخ نوسازی', '144Hz'),
+    ),
+    Category.LAPTOP: (
+        ('series', 'سری', 'IdeaPad Gaming 3'),
+        ('processor', 'پردازنده', 'Core i5'),
+        ('ram', 'حافظه رم', '16GB'),
+        ('graphics', 'کارت گرافیک', 'RTX 3050'),
+        ('storage', 'حافظه ذخیره‌سازی', '512GB SSD'),
+        ('usage', 'کاربری', 'گیمینگ'),
+    ),
+    Category.ACCESSORIES: (
+        ('model', 'مدل', 'G502 HERO'),
+        ('type', 'نوع', 'مکانیکال'),
+        ('connection', 'اتصال', 'سیمی'),
+    ),
+}
+
+
+class AdvertisementPresetSpecificationForm(forms.Form):
+    def __init__(self, category, *args, **kwargs):
+        super().__init__(*args, prefix=f'preset-{category}', **kwargs)
+        for key, label, example in CATEGORY_SPECIFICATIONS[category]:
+            self.fields[key] = forms.CharField(
+                label=label, required=False, max_length=250,
+                widget=forms.TextInput(attrs={'placeholder': f'مثلاً {example}', 'dir': 'auto'}),
+            )
+
+    def filled_specifications(self):
+        return [
+            AdvertisementSpecification(name=field.label, value=self.cleaned_data[key])
+            for key, field in self.fields.items() if self.cleaned_data[key]
+        ]
+
+
+AdvertisementSpecificationFormSet = forms.inlineformset_factory(
+    Advertisement, AdvertisementSpecification, fields=('name', 'value'), extra=0,
+    max_num=10, validate_max=True, can_delete=False,
+    widgets={
+        'name': forms.TextInput(attrs={'placeholder': 'مثلاً حافظه'}),
+        'value': forms.TextInput(attrs={'placeholder': 'مثلاً ۱۲ گیگابایت'}),
+    },
+)

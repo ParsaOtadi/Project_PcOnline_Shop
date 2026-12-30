@@ -1,12 +1,17 @@
 from django.contrib import messages
+from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_http_methods
 
-from .forms import AdvertisementFilterForm
-from .models import Advertisement, Category, CATEGORY_ICONS, Favorite
+from .forms import (
+    AdvertisementCreateForm, AdvertisementFilterForm,
+    AdvertisementPresetSpecificationForm, AdvertisementSpecificationFormSet,
+)
+from .models import Advertisement, AdvertisementImage, Category, CATEGORY_ICONS, Favorite
 
 
 def home(request):
@@ -15,7 +20,7 @@ def home(request):
         return redirect(f'{reverse("core:advertisements")}?category={selected}')
     if request.GET.get('all') == '1':
         return redirect('core:advertisements')
-    ads = Advertisement.objects.all()
+    ads = Advertisement.objects.filter(is_approved=True)
     counts = dict(ads.values('category').annotate(count=Count('pk')).values_list('category', 'count'))
     categories = [
         {'value': category.value, 'label': category.label, 'icon': CATEGORY_ICONS[category],
@@ -31,7 +36,7 @@ def home(request):
 
 def advertisements(request):
     form = AdvertisementFilterForm(request.GET)
-    ads = Advertisement.objects.prefetch_related('images')
+    ads = Advertisement.objects.filter(is_approved=True).prefetch_related('images')
     if form.is_valid():
         filters = form.cleaned_data
         if filters['q']:
@@ -62,21 +67,21 @@ def favorite_ids(request):
 
 
 def advertisement_detail(request, pk):
-    ad = get_object_or_404(Advertisement.objects.prefetch_related('images', 'specifications'), pk=pk)
+    ad = get_object_or_404(Advertisement.objects.filter(is_approved=True).prefetch_related('images', 'specifications'), pk=pk)
     return render(request, 'core/advertisement_detail.html', {
         'ad': ad, 'is_favorite': ad.pk in favorite_ids(request),
     })
 
 
 def favorites(request):
-    ads = Advertisement.objects.filter(pk__in=favorite_ids(request)).prefetch_related('images')
+    ads = Advertisement.objects.filter(is_approved=True, pk__in=favorite_ids(request)).prefetch_related('images')
     page = Paginator(ads, 12).get_page(request.GET.get('page'))
     return render(request, 'core/favorites.html', {'page': page})
 
 
 @require_POST
 def update_favorite(request, pk):
-    ad = get_object_or_404(Advertisement, pk=pk)
+    ad = get_object_or_404(Advertisement, pk=pk, is_approved=True)
     action = request.POST.get('action')
     if action not in ('add', 'remove'):
         return redirect('core:advertisement_detail', pk=pk)
@@ -96,3 +101,48 @@ def update_favorite(request, pk):
     if request.POST.get('from') == 'favorites':
         return redirect('core:favorites')
     return redirect('core:advertisement_detail', pk=pk)
+
+
+@require_http_methods(['GET', 'POST'])
+def advertisement_create(request):
+    if not request.user.is_authenticated:
+        messages.warning(request, 'ابتدا وارد حساب کاربری خود شوید.')
+        return redirect_to_login(request.path)
+
+    submitted = request.method == 'POST'
+    form = AdvertisementCreateForm(request.POST if submitted else None, request.FILES if submitted else None)
+    specifications = AdvertisementSpecificationFormSet(request.POST if submitted else None, prefix='specifications')
+    selected_category = form['category'].value()
+    preset_groups = {
+        category.value: AdvertisementPresetSpecificationForm(
+            category, request.POST if submitted and selected_category == category.value else None,
+        )
+        for category in Category
+    }
+    selected_preset = preset_groups.get(selected_category)
+    if submitted and all((
+        form.is_valid(), specifications.is_valid(),
+        selected_preset is not None and selected_preset.is_valid(),
+    )):
+        with transaction.atomic():
+            ad = form.save(commit=False)
+            ad.owner = request.user
+            ad.save()
+            for position, image in enumerate(form.cleaned_data['images']):
+                AdvertisementImage.objects.create(advertisement=ad, image=image, position=position)
+            specifications.instance = ad
+            all_specifications = selected_preset.filled_specifications() + specifications.save(commit=False)
+            for position, specification in enumerate(all_specifications):
+                specification.advertisement = ad
+                specification.position = position
+                specification.save()
+        messages.success(request, 'آگهی شما با موفقیت ثبت شد. پس از تأیید نمایش داده می‌شود.')
+        return redirect('core:advertisements')
+
+    return render(request, 'core/advertisement_create.html', {
+        'form': form,
+        'specifications': specifications,
+        'preset_groups': preset_groups,
+        'selected_category': selected_category,
+        'selected_preset': selected_preset,
+    })

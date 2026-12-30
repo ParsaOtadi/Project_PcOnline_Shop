@@ -9,12 +9,17 @@
       {% if user.is_authenticated %}
         <div class="mt-8 flex flex-wrap items-center gap-3">
           <p class="inline-flex min-h-12 items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/10 px-5 py-3 font-semibold text-brand-700 dark:text-brand-400"><i data-lucide="circle-check" class="size-5 shrink-0" aria-hidden="true"></i> خوش آمدید، {{ user.first_name }}</p>
-          <button type="button" class="hero-cta btn-primary">
+          <a href="{% url 'core:advertisement_create' %}" class="hero-cta btn-primary">
             <span class="grid size-7 place-items-center rounded-lg bg-slate-950/10" aria-hidden="true"><i data-lucide="plus" class="size-5"></i></span>
             افزودن آگهی
-          </button>
+          </a>
         </div>
-      {% else %}<a class="hero-cta btn-primary mt-8" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>{% endif %}
+      {% else %}
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="hero-cta btn-primary" href="{% url 'core:advertisement_create' %}"><i data-lucide="plus" class="size-5"></i> افزودن آگهی</a>
+          <a class="btn-secondary" href="{% url 'accounts:login' %}">ورود یا ثبت‌نام <i data-lucide="arrow-left" class="size-5"></i></a>
+        </div>
+      {% endif %}
     </div>
     <div class="hero-visual panel relative mx-auto grid aspect-square w-full max-w-md place-items-center overflow-hidden p-8">
       <div class="hero-grid absolute inset-8 rounded-[2rem] border border-dashed border-slate-300 dark:border-slate-700"></div>

@@ -5,6 +5,7 @@ app_name = 'core'
 urlpatterns = [
     path('', views.home, name='home'),
     path('ads/', views.advertisements, name='advertisements'),
+    path('ads/create/', views.advertisement_create, name='advertisement_create'),
     path('ads/<int:pk>/', views.advertisement_detail, name='advertisement_detail'),
     path('ads/<int:pk>/favorite/', views.update_favorite, name='update_favorite'),
     path('favorites/', views.favorites, name='favorites'),

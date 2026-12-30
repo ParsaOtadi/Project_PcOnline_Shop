@@ -1,0 +1,266 @@
+(() => {
+    const input = document.querySelector('[data-ad-images]');
+    const preview = document.querySelector('[data-image-preview]');
+    const status = document.querySelector('[data-image-status]');
+    if (!input || !preview || !status) return;
+
+    const maxImages = 6;
+    const limitMessage = 'حداکثر ۶ تصویر برای هر آگهی مجاز است. برای افزودن عکس جدید، یکی از تصاویر را حذف کنید.';
+    const maxSize = 5 * 1024 * 1024;
+    const number = new Intl.NumberFormat('fa-IR');
+    let files = Array.from(input.files);
+    let urls = [];
+
+    function syncInput() {
+        const selection = new DataTransfer();
+        files.forEach(file => selection.items.add(file));
+        input.files = selection.files;
+    }
+
+    function renderImages(message = '') {
+        urls.forEach(url => URL.revokeObjectURL(url));
+        urls = [];
+        preview.replaceChildren();
+
+        const count = files.length ? number.format(files.length) + ' از ۶ تصویر انتخاب شده است.' : '';
+        status.textContent = [count, message].filter(Boolean).join(' ');
+
+        files.forEach((file, index) => {
+            const url = URL.createObjectURL(file);
+            urls.push(url);
+            const item = document.createElement('figure');
+            item.className = 'relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-950';
+            const image = document.createElement('img');
+            image.src = url;
+            image.alt = file.name;
+            image.className = 'size-full object-cover';
+            item.append(image);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.dataset.removeImage = String(index);
+            remove.setAttribute('aria-label', 'حذف تصویر ' + number.format(index + 1));
+            remove.title = 'حذف تصویر';
+            remove.className = 'absolute top-2 left-2 grid size-9 cursor-pointer place-items-center rounded-xl bg-slate-950/75 text-2xl leading-none text-white shadow-sm transition hover:scale-105 hover:bg-rose-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400';
+            remove.textContent = '×';
+            item.append(remove);
+
+            if (index === 0) {
+                const badge = document.createElement('span');
+                badge.className = 'absolute bottom-2 right-2 rounded-lg bg-slate-950/80 px-2 py-1 text-xs text-white';
+                badge.textContent = 'تصویر اصلی';
+                item.append(badge);
+            }
+            preview.append(item);
+        });
+    }
+
+    input.addEventListener('click', event => {
+        if (files.length < maxImages) return;
+        event.preventDefault();
+        window.notify?.(limitMessage, 'error');
+    });
+
+    input.addEventListener('change', () => {
+        const incoming = Array.from(input.files);
+        const selected = new Set(files.map(file => [file.name, file.size, file.lastModified].join('|')));
+        const additions = incoming.filter(file => {
+            const key = [file.name, file.size, file.lastModified].join('|');
+            if (selected.has(key)) return false;
+            selected.add(key);
+            return true;
+        });
+
+        let error = '';
+        if (files.length + additions.length > maxImages) {
+            error = limitMessage;
+            window.notify?.(limitMessage, 'error');
+        } else if (additions.some(file => file.size > maxSize)) {
+            error = 'حجم هر تصویر باید حداکثر ۵ مگابایت باشد.';
+        } else if (additions.some(file => !/\.(jpe?g|png|webp)$/i.test(file.name))) {
+            error = 'فرمت تصاویر باید JPG، PNG یا WEBP باشد.';
+        } else {
+            files = files.concat(additions);
+        }
+
+        syncInput();
+        renderImages(error);
+    });
+
+    preview.addEventListener('click', event => {
+        const remove = event.target.closest('[data-remove-image]');
+        if (!remove) return;
+        files.splice(Number(remove.dataset.removeImage), 1);
+        syncInput();
+        renderImages();
+        input.focus();
+    });
+
+    renderImages();
+})();
+
+(() => {
+    const category = document.querySelector('#id_category');
+    const groups = document.querySelectorAll('[data-preset-category]');
+    const placeholder = document.querySelector('[data-preset-placeholder]');
+    const list = document.querySelector('[data-specification-list]');
+    const composer = document.querySelector('[data-custom-composer]');
+    if (!category || !placeholder || !list || !composer) return;
+
+    function showCategorySpecifications() {
+        let hasSelectedGroup = false;
+        groups.forEach(group => {
+            const active = group.dataset.presetCategory === category.value;
+            group.hidden = !active;
+            group.querySelectorAll('input').forEach(input => {
+                input.disabled = !active;
+            });
+            if (active) hasSelectedGroup = true;
+        });
+        placeholder.hidden = hasSelectedGroup;
+        list.hidden = !hasSelectedGroup;
+        composer.hidden = !hasSelectedGroup;
+    }
+
+    category.addEventListener('change', showCategorySpecifications);
+    showCategorySpecifications();
+})();
+
+(() => {
+    const section = document.querySelector('[data-custom-specifications]');
+    if (!section) return;
+    const rows = section.querySelector('[data-custom-specification-rows]');
+    const template = section.querySelector('[data-custom-specification-template]');
+    const add = section.querySelector('[data-add-specification]');
+    const draftName = section.querySelector('[data-custom-draft-name]');
+    const draftValue = section.querySelector('[data-custom-draft-value]');
+    const composer = section.querySelector('[data-custom-composer]');
+    const total = section.querySelector('input[name="specifications-TOTAL_FORMS"]');
+    const max = Number(section.querySelector('input[name="specifications-MAX_NUM_FORMS"]').value);
+    const status = section.querySelector('[data-custom-specification-status]');
+
+    function updateRows() {
+        const allRows = rows.querySelectorAll('[data-custom-specification-row]');
+        allRows.forEach((row, index) => {
+            row.querySelectorAll('[name], [id], [for], [aria-describedby]').forEach(element => {
+                for (const attr of ['name', 'id', 'for', 'aria-describedby']) {
+                    if (element.hasAttribute(attr)) {
+                        element.setAttribute(attr, element.getAttribute(attr).replace(/specifications-(?:\d+|__prefix__)-/g, 'specifications-' + index + '-'));
+                    }
+                }
+            });
+        });
+        total.value = allRows.length;
+        add.disabled = allRows.length >= max;
+        draftName.disabled = add.disabled;
+        draftValue.disabled = add.disabled;
+    }
+
+    function addSpecification() {
+        if (add.disabled || composer.hidden) return false;
+        const name = draftName.value.trim();
+        const value = draftValue.value.trim();
+        if (!name || !value) {
+            status.textContent = 'نام و مقدار مشخصه را وارد کنید.';
+            (name ? draftValue : draftName).focus();
+            return false;
+        }
+
+        const fragment = template.content.cloneNode(true);
+        const row = fragment.querySelector('[data-custom-specification-row]');
+        row.querySelector('input[name$="-name"]').value = name;
+        row.querySelector('input[name$="-value"]').value = value;
+        row.classList.add('custom-specification-added');
+        rows.append(fragment);
+        draftName.value = '';
+        draftValue.value = '';
+        updateRows();
+        window.lucide?.createIcons();
+        status.textContent = add.disabled
+            ? 'مشخصه اضافه شد. حداکثر تعداد مشخصات دلخواه تکمیل شد.'
+            : 'مشخصه به لیست بالا اضافه شد.';
+        if (!add.disabled) draftName.focus();
+        return true;
+    }
+
+    add.addEventListener('click', addSpecification);
+    for (const draft of [draftName, draftValue]) {
+        draft.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addSpecification();
+            }
+        });
+        draft.addEventListener('input', () => {
+            status.textContent = '';
+        });
+    }
+
+    rows.addEventListener('click', event => {
+        const remove = event.target.closest('[data-remove-specification]');
+        if (!remove) return;
+        remove.closest('[data-custom-specification-row]').remove();
+        updateRows();
+        status.textContent = 'مشخصه حذف شد.';
+        draftName.focus();
+    });
+
+    section.closest('form').addEventListener('submit', event => {
+        if (composer.hidden || (!draftName.value.trim() && !draftValue.value.trim())) return;
+        if (!addSpecification()) event.preventDefault();
+    });
+
+    updateRows();
+    if (add.disabled) status.textContent = 'حداکثر تعداد مشخصات دلخواه اضافه شده است.';
+})();
+
+(() => {
+    const form = document.querySelector('[data-ad-form]');
+    const dialog = form?.querySelector('[data-ad-confirm-dialog]');
+    if (!form || !dialog) return;
+
+    const submit = form.querySelector('[data-ad-submit]');
+    const title = form.querySelector('#id_title');
+    const previewTitle = dialog.querySelector('[data-ad-confirm-title]');
+    const confirm = dialog.querySelector('[data-ad-confirm-submit]');
+    let confirmed = false;
+    let submitting = false;
+
+    form.addEventListener('submit', event => {
+        if (event.defaultPrevented) return;
+        if (submitting) {
+            event.preventDefault();
+            return;
+        }
+        if (confirmed) {
+            submitting = true;
+            submit.disabled = true;
+            return;
+        }
+
+        event.preventDefault();
+        previewTitle.textContent = title.value.trim();
+        if (!dialog.open) dialog.showModal();
+    });
+
+    dialog.querySelectorAll('[data-ad-confirm-cancel]').forEach(button => {
+        button.addEventListener('click', () => dialog.close());
+    });
+
+    confirm.addEventListener('click', () => {
+        if (!dialog.open || submitting) return;
+        dialog.close();
+        confirmed = true;
+        try {
+            form.requestSubmit(submit);
+        } finally {
+            confirmed = false;
+        }
+    });
+
+    // A restored page should allow a new submission after back navigation.
+    window.addEventListener('pageshow', () => {
+        submitting = false;
+        submit.disabled = false;
+    });
+})();

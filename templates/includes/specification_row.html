@@ -1,0 +1,13 @@
+<div data-custom-specification-row class="min-w-0 custom-specification-item">
+  {% for hidden in spec.hidden_fields %}{{ hidden }}{% endfor %}
+  <div class="mb-2 flex min-h-5 items-center gap-2">
+    <div class="custom-specification-name min-w-0 flex-1">
+      <label for="{{ spec.name.id_for_label }}" class="sr-only">{{ spec.name.label }}</label>{{ spec.name }}
+    </div>
+    <button type="button" data-remove-specification class="specification-remove grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg" aria-label="حذف مشخصه" title="حذف مشخصه"><i data-lucide="trash-2" class="size-4"></i></button>
+  </div>
+  {% for error in spec.name.errors %}<p class="mb-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
+  <label for="{{ spec.value.id_for_label }}" class="sr-only">{{ spec.value.label }}</label>{{ spec.value }}
+  {% for error in spec.value.errors %}<p class="mt-1 text-xs text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
+  {% for error in spec.non_field_errors %}<p class="mt-2 text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>{% endfor %}
+</div>

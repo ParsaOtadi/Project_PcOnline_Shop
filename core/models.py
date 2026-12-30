@@ -37,6 +37,9 @@ class Advertisement(models.Model):
     city = models.CharField('شهر', max_length=80)
     condition = models.CharField('وضعیت کالا', max_length=10, choices=Condition.choices)
     description = models.TextField('توضیحات')
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                              related_name='advertisements', null=True, blank=True, verbose_name='ثبت‌کننده')
+    is_approved = models.BooleanField('تأیید شده', default=True, db_index=True)
     is_demo = models.BooleanField('آگهی نمونه', default=False)
     created_at = models.DateTimeField('زمان ثبت', default=timezone.now, db_index=True)
 
