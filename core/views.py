@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -77,6 +78,13 @@ def favorites(request):
     ads = Advertisement.objects.filter(is_approved=True, pk__in=favorite_ids(request)).prefetch_related('images')
     page = Paginator(ads, 12).get_page(request.GET.get('page'))
     return render(request, 'core/favorites.html', {'page': page})
+
+
+@login_required
+def my_advertisements(request):
+    ads = Advertisement.objects.filter(owner=request.user).prefetch_related('images')
+    page = Paginator(ads, 12).get_page(request.GET.get('page'))
+    return render(request, 'core/my_advertisements.html', {'page': page})
 
 
 @require_POST

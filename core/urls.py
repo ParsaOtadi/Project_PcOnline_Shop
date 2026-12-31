@@ -9,4 +9,5 @@ urlpatterns = [
     path('ads/<int:pk>/', views.advertisement_detail, name='advertisement_detail'),
     path('ads/<int:pk>/favorite/', views.update_favorite, name='update_favorite'),
     path('favorites/', views.favorites, name='favorites'),
+    path('my-ads/', views.my_advertisements, name='my_advertisements'),
 ]

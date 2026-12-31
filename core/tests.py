@@ -84,6 +84,27 @@ class AdvertisementTests(TestCase):
         self.assertRedirects(self.client.post(url, {'action': 'remove', 'from': 'favorites'}), '/favorites/')
         self.assertFalse(self.client.get('/ads/1/').context['is_favorite'])
 
+    def test_my_advertisements_are_private_and_include_pending_ads(self):
+        user = User.objects.create_user(phone='09121112233', password='testPassword123!')
+        other = User.objects.create_user(phone='09121112244', password='testPassword123!')
+        Advertisement.objects.filter(pk=1).update(owner=user)
+        Advertisement.objects.filter(pk=2).update(owner=user, is_approved=False)
+        Advertisement.objects.filter(pk=3).update(owner=other)
+        url = reverse('core:my_advertisements')
+
+        self.assertRedirects(self.client.get(url), f"{reverse('accounts:login')}?next={url}")
+        self.client.force_login(user)
+        response = self.client.get(url)
+        self.assertEqual({ad.pk for ad in response.context['page']}, {1, 2})
+        self.assertContains(response, 'data-lucide="pencil"', count=2)
+        self.assertContains(response, 'در انتظار تأیید')
+        self.assertNotContains(response, reverse('core:advertisement_detail', args=[2]))
+        self.assertContains(response, f'href="{url}"', count=2)
+
+        self.client.force_login(other)
+        response = self.client.get(url)
+        self.assertEqual([ad.pk for ad in response.context['page']], [3])
+
     def test_authenticated_favorites_are_unique_and_private(self):
         user = User.objects.create_user(phone='09121112233', password='testPassword123!')
         other = User.objects.create_user(phone='09121112244', password='testPassword123!')
