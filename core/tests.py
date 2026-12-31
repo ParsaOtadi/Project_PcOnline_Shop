@@ -10,6 +10,7 @@ from django.urls import reverse
 
 from accounts.models import User
 from .models import Advertisement, AdvertisementImage, AdvertisementReport, AdvertisementSpecification, Favorite
+from .provinces import PROVINCE_CHOICES
 
 
 class AdvertisementReportTests(TestCase):
@@ -123,6 +124,19 @@ class AdvertisementTests(TestCase):
                     response = self.client.get(reverse(page))
                     self.assertContains(response, f'<i data-lucide="clock" class="size-3.5"></i>{expected}')
 
+    def test_province_choices_and_filter(self):
+        response = self.client.get('/ads/')
+        choices = list(response.context['form'].fields['province'].choices)
+        self.assertEqual(choices, [('', 'همه استان‌ها'), *PROVINCE_CHOICES])
+        self.assertEqual(len(choices), 32)
+        response = self.client.get('/ads/', {'province': 'فارس'})
+        self.assertTrue(response.context['form'].is_valid())
+        self.assertEqual({ad.city for ad in response.context['page']}, {'شیراز'})
+        self.assertGreater(response.context['page'].paginator.count, 0)
+        response = self.client.get('/ads/', {'province': 'ایلام'})
+        self.assertTrue(response.context['form'].is_valid())
+        self.assertEqual(response.context['page'].paginator.count, 0)
+
     def test_search_combined_filters_and_sorting(self):
         response = self.client.get('/ads/', {'q': '3060', 'category': 'gpu', 'brand': 'ASUS', 'city': 'اصفهان',
                                              'condition': 'used', 'min_price': 18000000, 'max_price': 19000000})
@@ -232,6 +246,17 @@ class AdvertisementCreateTests(TestCase):
             Image.new('RGB', (20, 20), 'red').save(output, 'PNG')
             data['images'] = SimpleUploadedFile('photo.png', output.getvalue(), content_type='image/png')
         return self.client.post(self.url, data, **kwargs)
+
+    def test_create_ad_with_province_and_city(self):
+        self.client.force_login(self.user)
+        self.post_ad({**self.data, 'city': 'کاشان', 'province': 'اصفهان'})
+        ad = Advertisement.objects.get()
+        self.assertEqual(ad.city, 'کاشان')
+        self.assertEqual(ad.province, 'اصفهان')
+        ad.status = Advertisement.Status.APPROVED
+        ad.save(update_fields=['status'])
+        response = self.client.get('/ads/', {'province': 'اصفهان'})
+        self.assertEqual([item.pk for item in response.context['page']], [ad.pk])
 
     def test_image_is_required(self):
         self.client.force_login(self.user)
@@ -381,7 +406,9 @@ class AdvertisementCreateTests(TestCase):
             self.assertNotContains(self.client.get(reverse(url)), ad.title)
         self.assertEqual(self.client.get(reverse('core:advertisement_detail', args=[ad.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse('core:update_favorite', args=[ad.pk]), {'action': 'add'}).status_code, 404)
-        self.assertNotIn(('تهران', 'تهران'), self.client.get(reverse('core:advertisements')).context['form'].fields['city'].choices)
+        response = self.client.get(reverse('core:advertisements'), {'province': 'تهران'})
+        self.assertIn(('تهران', 'تهران'), response.context['form'].fields['province'].choices)
+        self.assertEqual(response.context['page'].paginator.count, 0)
 
     def test_category_specific_presets_and_custom_specifications(self):
         self.client.force_login(self.user)

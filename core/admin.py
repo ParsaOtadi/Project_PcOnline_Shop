@@ -19,8 +19,8 @@ class AdvertisementSpecificationInline(admin.TabularInline):
 
 @admin.register(Advertisement)
 class AdvertisementAdmin(admin.ModelAdmin):
-    list_display = ('title', 'brand', 'category', 'price', 'city', 'condition', 'owner', 'status', 'created_at')
-    list_filter = ('category', 'condition', 'city', 'brand', 'is_demo', 'status')
+    list_display = ('title', 'brand', 'category', 'price', 'province', 'city', 'condition', 'owner', 'status', 'created_at')
+    list_filter = ('category', 'condition', 'province', 'city', 'brand', 'is_demo', 'status')
     list_editable = ('status',)
     search_fields = ('title', 'description', 'brand')
     inlines = [AdvertisementImageInline, AdvertisementSpecificationInline]

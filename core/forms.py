@@ -1,6 +1,7 @@
 from django import forms
 
 from .models import Advertisement, AdvertisementReport, AdvertisementSpecification, Category
+from .provinces import CITY_PROVINCES, PROVINCE_CHOICES
 
 
 class AdvertisementReportForm(forms.Form):
@@ -19,7 +20,8 @@ class AdvertisementFilterForm(forms.Form):
                         widget=forms.TextInput(attrs={'placeholder': 'نام قطعه، مدل یا برند…', 'class': 'pr-11'}))
     category = forms.ChoiceField(label='دسته‌بندی', required=False,
                                  choices=[('', 'همه دسته‌بندی‌ها'), *Category.choices])
-    city = forms.ChoiceField(label='شهر', required=False)
+    province = forms.ChoiceField(label='استان', required=False,
+                                 choices=[('', 'همه استان‌ها'), *PROVINCE_CHOICES])
     brand = forms.ChoiceField(label='برند', required=False)
     condition = forms.ChoiceField(label='وضعیت کالا', required=False,
                                  choices=[('', 'همه وضعیت‌ها'), *Advertisement.Condition.choices])
@@ -30,12 +32,14 @@ class AdvertisementFilterForm(forms.Form):
     sort = forms.ChoiceField(label='مرتب‌سازی', required=False,
                              choices=[('', 'جدیدترین'), ('cheap', 'ارزان‌ترین'), ('expensive', 'گران‌ترین')])
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def __init__(self, data=None, *args, **kwargs):
+        if data is not None and 'province' not in data and data.get('city'):
+            data = data.copy()
+            data['province'] = CITY_PROVINCES.get(data['city'], data['city'])
+        super().__init__(data, *args, **kwargs)
         ads = Advertisement.objects.filter(status=Advertisement.Status.APPROVED)
-        for field, label in [('city', 'همه شهرها'), ('brand', 'همه برندها')]:
-            values = ads.exclude(**{field: ''}).order_by(field).values_list(field, flat=True).distinct()
-            self.fields[field].choices = [('', label), *((value, value) for value in values)]
+        brands = ads.exclude(brand='').order_by('brand').values_list('brand', flat=True).distinct()
+        self.fields['brand'].choices = [('', 'همه برندها'), *((brand, brand) for brand in brands)]
 
     def clean(self):
         cleaned = super().clean()
@@ -94,7 +98,7 @@ class AdvertisementCreateForm(forms.ModelForm):
 
     class Meta:
         model = Advertisement
-        fields = ('title', 'category', 'brand', 'condition', 'city', 'price', 'accepts_exchange', 'description',
+        fields = ('title', 'category', 'brand', 'condition', 'province', 'city', 'price', 'accepts_exchange', 'description',
                   'contact_phone', 'contact_chat')
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'مثلاً کارت گرافیک RTX 3060 ایسوس'}),
@@ -105,13 +109,19 @@ class AdvertisementCreateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in ('category', 'condition'):
+        for field in ('category', 'condition', 'province'):
             self.fields[field].choices = [('', 'انتخاب کنید'), *self.fields[field].choices[1:]]
 
     def clean(self):
         cleaned = super().clean()
         if not cleaned.get('contact_phone') and not cleaned.get('contact_chat'):
             self.add_error('contact_chat', 'حداقل یک روش ارتباط را انتخاب کنید.')
+        if not cleaned.get('province') and 'province' not in self.errors:
+            province = CITY_PROVINCES.get(cleaned.get('city', '').strip())
+            if province:
+                cleaned['province'] = province
+            else:
+                self.add_error('province', 'لطفاً استان را انتخاب کنید.')
         return cleaned
 
 

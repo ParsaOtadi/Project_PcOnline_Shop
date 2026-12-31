@@ -77,7 +77,15 @@
   @media (prefers-reduced-motion: no-preference) {
     [data-gallery-stage] :is([data-gallery-prev], [data-gallery-next]) { transition: opacity 180ms ease, background-color 180ms ease; }
   }
-  .ad-visual { background: radial-gradient(ellipse at center, var(--color-brand-400) 0%, transparent 65%); background: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-brand-400) 14%, transparent), transparent 70%); }
+  .ad-visual {
+    background-color: #f1f5f9;
+    background-image: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-brand-400) 18%, transparent), transparent 70%), radial-gradient(circle, rgb(100 116 139 / 16%) 1px, transparent 1px);
+    background-size: 100% 100%, 16px 16px;
+  }
+  [data-theme=dark] .ad-visual {
+    background-color: #111c2c;
+    background-image: radial-gradient(ellipse at center, color-mix(in srgb, var(--color-brand-400) 12%, transparent), transparent 70%), radial-gradient(circle, rgb(148 163 184 / 14%) 1px, transparent 1px);
+  }
   .hero-visual { isolation: isolate; background: radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--color-brand-400) 10%, transparent), transparent 54%), linear-gradient(145deg, color-mix(in srgb, #111b35 92%, transparent), #0c1528); }
   .hero-visual { transition: transform .6s cubic-bezier(.2, .65, .3, 1), border-color .6s ease, box-shadow .6s ease; }
   @media (hover: hover) and (pointer: fine) {

@@ -4,6 +4,8 @@ from django.db import models
 from django.conf import settings
 from django.utils import timezone
 
+from .provinces import PROVINCE_CHOICES
+
 
 class Category(models.TextChoices):
     CPU = 'cpu', 'پردازنده'
@@ -42,6 +44,7 @@ class Advertisement(models.Model):
     category = models.CharField('دسته‌بندی', max_length=20, choices=Category.choices)
     price = models.PositiveBigIntegerField('قیمت (تومان)')
     city = models.CharField('شهر', max_length=80)
+    province = models.CharField('استان', max_length=40, choices=PROVINCE_CHOICES, blank=True, db_index=True)
     condition = models.CharField('وضعیت کالا', max_length=10, choices=Condition.choices)
     accepts_exchange = models.BooleanField('مایل به معاوضه هستید؟', default=False)
     contact_phone = models.BooleanField('تماس تلفنی', default=False)

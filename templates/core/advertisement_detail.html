@@ -42,7 +42,7 @@
               <div class="ad-contact-number-panel">
                 <div class="min-w-0 flex-1">
                   <p class="mb-1 text-xs text-slate-500 dark:text-slate-400">آگهی‌دهنده</p>
-                  <p class="mb-3 font-semibold" dir="auto">{{ ad.owner.get_full_name|default:'کاربر سایت' }}</p>
+                  <p class="mb-3 text-right font-semibold" dir="auto">{{ ad.owner.get_full_name|default:'کاربر سایت' }}</p>
                   <p class="mb-1 text-xs text-slate-500 dark:text-slate-400">شماره تماس فروشنده</p>
                   <a href="tel:{{ ad.owner.phone }}" class="ad-contact-number" dir="ltr" data-contact-number>{{ ad.owner.phone }}</a>
                 </div>
@@ -55,7 +55,7 @@
               <div class="ad-contact-number-panel">
                 <div class="min-w-0 flex-1">
                   <p class="mb-1 text-xs text-slate-500 dark:text-slate-400">آگهی‌دهنده</p>
-                  <p class="font-semibold" dir="auto">{{ ad.owner.get_full_name|default:'کاربر سایت' }}</p>
+                  <p class="text-right font-semibold" dir="auto">{{ ad.owner.get_full_name|default:'کاربر سایت' }}</p>
                 </div>
               </div>
             {% endif %}

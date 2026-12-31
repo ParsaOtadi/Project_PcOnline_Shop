@@ -15,6 +15,7 @@ from .forms import (
     AdvertisementPresetSpecificationForm, AdvertisementSpecificationFormSet, CATEGORY_SPECIFICATIONS,
 )
 from .models import Advertisement, AdvertisementImage, AdvertisementReport, Category, CATEGORY_ICONS, Favorite
+from .provinces import CITY_PROVINCES
 
 
 def home(request):
@@ -46,9 +47,13 @@ def advertisements(request):
             query = filters['q']
             ads = ads.filter(Q(title__icontains=query) | Q(brand__icontains=query) |
                              Q(description__icontains=query) | Q(specifications__value__icontains=query)).distinct()
-        for field in ('category', 'city', 'brand', 'condition'):
+        for field in ('category', 'brand', 'condition'):
             if filters[field]:
                 ads = ads.filter(**{field: filters[field]})
+        if filters['province']:
+            province = filters['province']
+            legacy_cities = [city for city, mapped_province in CITY_PROVINCES.items() if mapped_province == province]
+            ads = ads.filter(Q(province=province) | Q(province='', city__in=legacy_cities))
         if filters['min_price'] is not None:
             ads = ads.filter(price__gte=filters['min_price'])
         if filters['max_price'] is not None:
