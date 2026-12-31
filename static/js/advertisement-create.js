@@ -44,6 +44,11 @@
     const limitMessage = 'حداکثر ۶ تصویر برای هر آگهی مجاز است. برای افزودن عکس جدید، یکی از تصاویر را حذف کنید.';
     const maxSize = 5 * 1024 * 1024;
     const number = new Intl.NumberFormat('fa-IR');
+    const removedInput = document.querySelector('[data-removed-images]');
+    const removedIds = new Set(removedInput?.value.split(',').filter(Boolean) || []);
+    let existing = Array.from(preview.querySelectorAll('[data-existing-image]'), image => ({
+        id: image.dataset.existingImage, url: image.src, name: image.alt,
+    }));
     let files = Array.from(input.files);
     let urls = [];
 
@@ -58,13 +63,14 @@
         urls = [];
         preview.replaceChildren();
 
-        input.setCustomValidity(files.length ? '' : 'حداقل یک تصویر انتخاب کنید.');
-        const count = files.length ? number.format(files.length) + ' از ۶ تصویر انتخاب شده است.' : '';
+        const total = existing.length + files.length;
+        input.setCustomValidity(total ? '' : 'حداقل یک تصویر انتخاب کنید.');
+        const count = total ? number.format(total) + ' از ۶ تصویر انتخاب شده است.' : '';
         status.textContent = [count, message].filter(Boolean).join(' ');
 
-        files.forEach((file, index) => {
-            const url = URL.createObjectURL(file);
-            urls.push(url);
+        [...existing, ...files].forEach((file, index) => {
+            const url = file.url || URL.createObjectURL(file);
+            if (!file.url) urls.push(url);
             const item = document.createElement('figure');
             item.className = 'relative aspect-[4/3] overflow-hidden rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-950';
             const image = document.createElement('img');
@@ -93,7 +99,7 @@
     }
 
     input.addEventListener('click', event => {
-        if (files.length < maxImages) return;
+        if (existing.length + files.length < maxImages) return;
         event.preventDefault();
         window.notify?.(limitMessage, 'error');
     });
@@ -109,7 +115,7 @@
         });
 
         let error = '';
-        if (files.length + additions.length > maxImages) {
+        if (existing.length + files.length + additions.length > maxImages) {
             error = limitMessage;
             window.notify?.(limitMessage, 'error');
         } else if (additions.some(file => file.size > maxSize)) {
@@ -127,14 +133,21 @@
     preview.addEventListener('click', event => {
         const remove = event.target.closest('[data-remove-image]');
         if (!remove) return;
-        files.splice(Number(remove.dataset.removeImage), 1);
+        const index = Number(remove.dataset.removeImage);
+        if (index < existing.length) {
+            removedIds.add(existing[index].id);
+            existing.splice(index, 1);
+            removedInput.value = Array.from(removedIds).join(',');
+        } else {
+            files.splice(index - existing.length, 1);
+        }
         syncInput();
         renderImages();
         input.focus();
     });
 
     input.addEventListener('invalid', () => {
-        if (!files.length) status.textContent = 'حداقل یک تصویر انتخاب کنید.';
+        if (!existing.length && !files.length) status.textContent = 'حداقل یک تصویر انتخاب کنید.';
     });
 
     renderImages();

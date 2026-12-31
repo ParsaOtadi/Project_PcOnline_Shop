@@ -10,7 +10,7 @@ from django.views.decorators.http import require_POST, require_http_methods
 
 from .forms import (
     AdvertisementCreateForm, AdvertisementFilterForm,
-    AdvertisementPresetSpecificationForm, AdvertisementSpecificationFormSet,
+    AdvertisementPresetSpecificationForm, AdvertisementSpecificationFormSet, CATEGORY_SPECIFICATIONS,
 )
 from .models import Advertisement, AdvertisementImage, Category, CATEGORY_ICONS, Favorite
 
@@ -21,7 +21,7 @@ def home(request):
         return redirect(f'{reverse("core:advertisements")}?category={selected}')
     if request.GET.get('all') == '1':
         return redirect('core:advertisements')
-    ads = Advertisement.objects.filter(is_approved=True)
+    ads = Advertisement.objects.filter(status=Advertisement.Status.APPROVED)
     counts = dict(ads.values('category').annotate(count=Count('pk')).values_list('category', 'count'))
     categories = [
         {'value': category.value, 'label': category.label, 'icon': CATEGORY_ICONS[category],
@@ -37,7 +37,7 @@ def home(request):
 
 def advertisements(request):
     form = AdvertisementFilterForm(request.GET)
-    ads = Advertisement.objects.filter(is_approved=True).prefetch_related('images')
+    ads = Advertisement.objects.filter(status=Advertisement.Status.APPROVED).prefetch_related('images')
     if form.is_valid():
         filters = form.cleaned_data
         if filters['q']:
@@ -68,14 +68,14 @@ def favorite_ids(request):
 
 
 def advertisement_detail(request, pk):
-    ad = get_object_or_404(Advertisement.objects.filter(is_approved=True).prefetch_related('images', 'specifications'), pk=pk)
+    ad = get_object_or_404(Advertisement.objects.filter(status=Advertisement.Status.APPROVED).prefetch_related('images', 'specifications'), pk=pk)
     return render(request, 'core/advertisement_detail.html', {
         'ad': ad, 'is_favorite': ad.pk in favorite_ids(request),
     })
 
 
 def favorites(request):
-    ads = Advertisement.objects.filter(is_approved=True, pk__in=favorite_ids(request)).prefetch_related('images')
+    ads = Advertisement.objects.filter(status=Advertisement.Status.APPROVED, pk__in=favorite_ids(request)).prefetch_related('images')
     page = Paginator(ads, 12).get_page(request.GET.get('page'))
     return render(request, 'core/favorites.html', {'page': page})
 
@@ -87,9 +87,18 @@ def my_advertisements(request):
     return render(request, 'core/my_advertisements.html', {'page': page})
 
 
+@login_required
+@require_POST
+def advertisement_delete(request, pk):
+    ad = get_object_or_404(Advertisement, pk=pk, owner=request.user)
+    ad.delete()
+    messages.success(request, 'آگهی شما با موفقیت حذف شد.')
+    return redirect('core:my_advertisements')
+
+
 @require_POST
 def update_favorite(request, pk):
-    ad = get_object_or_404(Advertisement, pk=pk, is_approved=True)
+    ad = get_object_or_404(Advertisement, pk=pk, status=Advertisement.Status.APPROVED)
     action = request.POST.get('action')
     if action not in ('add', 'remove'):
         return redirect('core:advertisement_detail', pk=pk)
@@ -117,26 +126,76 @@ def advertisement_create(request):
         messages.warning(request, 'ابتدا وارد حساب کاربری خود شوید.')
         return redirect_to_login(request.path)
 
+    return advertisement_form(request)
+
+
+@login_required
+@require_http_methods(['GET', 'POST'])
+def advertisement_edit(request, pk):
+    ad = get_object_or_404(Advertisement, pk=pk, owner=request.user)
+    return advertisement_form(request, ad)
+
+
+def advertisement_form(request, ad=None):
+    editing = ad is not None
     submitted = request.method == 'POST'
-    form = AdvertisementCreateForm(request.POST if submitted else None, request.FILES if submitted else None)
-    specifications = AdvertisementSpecificationFormSet(request.POST if submitted else None, prefix='specifications')
+    removed_ids = set(request.POST.get('removed_images', '').split(',')) if submitted else set()
+    old_images = list(ad.images.all()) if editing else []
+    existing_images = [image for image in old_images if str(image.pk) not in removed_ids]
+    removed_images = [image for image in old_images if str(image.pk) in removed_ids]
+
+    preset_initial = {}
+    custom_initial = []
+    if editing:
+        preset_keys = {label: key for key, label, _ in CATEGORY_SPECIFICATIONS.get(ad.category, ())}
+        for specification in ad.specifications.all():
+            key = preset_keys.get(specification.name)
+            if key and key not in preset_initial:
+                preset_initial[key] = specification.value
+            else:
+                custom_initial.append({'name': specification.name, 'value': specification.value})
+
+    form = AdvertisementCreateForm(request.POST if submitted else None, request.FILES if submitted else None,
+                                   instance=ad)
+    if existing_images:
+        form.fields['images'].required = False
+    specifications = AdvertisementSpecificationFormSet(
+        request.POST if submitted else None, prefix='specifications',
+        initial=custom_initial if not submitted else None,
+    )
+    if not submitted:
+        specifications.extra = len(custom_initial)
     selected_category = form['category'].value()
     preset_groups = {
         category.value: AdvertisementPresetSpecificationForm(
             category, request.POST if submitted and selected_category == category.value else None,
+            initial=preset_initial if editing and category.value == ad.category else None,
         )
         for category in Category
     }
     selected_preset = preset_groups.get(selected_category)
-    if submitted and all((
+    valid = submitted and all((
         form.is_valid(), specifications.is_valid(),
         selected_preset is not None and selected_preset.is_valid(),
-    )):
+    ))
+    if valid and len(existing_images) + len(form.cleaned_data['images']) > 6:
+        form.add_error('images', 'حداکثر ۶ تصویر انتخاب کنید.')
+        valid = False
+
+    if valid:
         with transaction.atomic():
             ad = form.save(commit=False)
             ad.owner = request.user
+            ad.status = Advertisement.Status.PENDING
             ad.save()
-            for position, image in enumerate(form.cleaned_data['images']):
+            if editing:
+                ad.images.filter(pk__in=[image.pk for image in removed_images]).delete()
+                ad.specifications.all().delete()
+                for position, image in enumerate(existing_images):
+                    if image.position != position:
+                        image.position = position
+                        image.save(update_fields=['position'])
+            for position, image in enumerate(form.cleaned_data['images'], start=len(existing_images)):
                 AdvertisementImage.objects.create(advertisement=ad, image=image, position=position)
             specifications.instance = ad
             all_specifications = selected_preset.filled_specifications() + specifications.save(commit=False)
@@ -144,10 +203,16 @@ def advertisement_create(request):
                 specification.advertisement = ad
                 specification.position = position
                 specification.save()
+        if editing:
+            messages.success(request, 'آگهی شما با موفقیت ویرایش شد و در انتظار تأیید مجدد است.')
+            return redirect('core:my_advertisements')
         messages.success(request, 'آگهی شما با موفقیت ثبت شد. پس از تأیید نمایش داده می‌شود.')
-        return redirect('core:advertisements')
+        return redirect('core:my_advertisements')
 
     return render(request, 'core/advertisement_create.html', {
+        'editing': editing,
+        'existing_images': existing_images,
+        'removed_images': ','.join(str(image.pk) for image in removed_images),
         'form': form,
         'specifications': specifications,
         'preset_groups': preset_groups,

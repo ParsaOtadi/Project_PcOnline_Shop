@@ -21,7 +21,7 @@ class AdvertisementFilterForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        ads = Advertisement.objects.filter(is_approved=True)
+        ads = Advertisement.objects.filter(status=Advertisement.Status.APPROVED)
         for field, label in [('city', 'همه شهرها'), ('brand', 'همه برندها')]:
             values = ads.exclude(**{field: ''}).order_by(field).values_list(field, flat=True).distinct()
             self.fields[field].choices = [('', label), *((value, value) for value in values)]

@@ -88,7 +88,7 @@ class AdvertisementTests(TestCase):
         user = User.objects.create_user(phone='09121112233', password='testPassword123!')
         other = User.objects.create_user(phone='09121112244', password='testPassword123!')
         Advertisement.objects.filter(pk=1).update(owner=user)
-        Advertisement.objects.filter(pk=2).update(owner=user, is_approved=False)
+        Advertisement.objects.filter(pk=2).update(owner=user, status=Advertisement.Status.PENDING)
         Advertisement.objects.filter(pk=3).update(owner=other)
         url = reverse('core:my_advertisements')
 
@@ -98,7 +98,8 @@ class AdvertisementTests(TestCase):
         self.assertEqual({ad.pk for ad in response.context['page']}, {1, 2})
         self.assertContains(response, 'data-lucide="pencil"', count=2)
         self.assertContains(response, 'در انتظار تأیید')
-        self.assertNotContains(response, reverse('core:advertisement_detail', args=[2]))
+        self.assertNotContains(response, f'href="{reverse("core:advertisement_detail", args=[2])}"')
+        self.assertContains(response, reverse('core:advertisement_edit', args=[2]))
         self.assertContains(response, f'href="{url}"', count=2)
 
         self.client.force_login(other)
@@ -168,7 +169,7 @@ class AdvertisementCreateTests(TestCase):
         for price in ('۱۵٬۰۰۰٬۰۰۰', '15,000,000', '١٥٬٠٠٠٬٠٠٠'):
             with self.subTest(price=price):
                 response = self.post_ad({**self.data, 'price': price})
-                self.assertRedirects(response, reverse('core:advertisements'))
+                self.assertRedirects(response, reverse('core:my_advertisements'))
                 self.assertEqual(Advertisement.objects.latest('pk').price, 15000000)
 
     def test_guest_is_redirected_with_message(self):
@@ -187,7 +188,7 @@ class AdvertisementCreateTests(TestCase):
         for value, expected in (('True', True), ('False', False)):
             with self.subTest(value=value):
                 response = self.post_ad({**self.data, 'accepts_exchange': value})
-                self.assertRedirects(response, reverse('core:advertisements'))
+                self.assertRedirects(response, reverse('core:my_advertisements'))
                 self.assertIs(Advertisement.objects.latest('pk').accepts_exchange, expected)
 
     def test_contact_methods_default_and_required(self):
@@ -212,10 +213,12 @@ class AdvertisementCreateTests(TestCase):
                 if chat:
                     data['contact_chat'] = 'on'
                 data['phone'] = '09129999999'
-                self.assertRedirects(self.post_ad(data), reverse('core:advertisements'))
+                self.assertRedirects(self.post_ad(data), reverse('core:my_advertisements'))
                 ad = Advertisement.objects.latest('pk')
                 self.assertIs(ad.contact_phone, phone)
                 self.assertIs(ad.contact_chat, chat)
+                ad.status = Advertisement.Status.APPROVED
+                ad.save(update_fields=['status'])
                 owner_response = self.client.get(reverse('core:advertisement_detail', args=[ad.pk]))
                 if phone:
                     self.assertContains(owner_response, f'href="tel:{self.user.phone}"')
@@ -264,13 +267,13 @@ class AdvertisementCreateTests(TestCase):
             for name in ('first.png', 'second.png')
         ]
         self.data['owner'] = '9999'
-        self.data['is_approved'] = 'false'
+        self.data['status'] = 'approved'
         with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
             response = self.post_ad(self.data, follow=True)
             self.assertContains(response, 'آگهی شما با موفقیت ثبت شد.')
             ad = Advertisement.objects.get()
             self.assertEqual(ad.owner, self.user)
-            self.assertTrue(ad.is_approved)
+            self.assertEqual(ad.status, Advertisement.Status.PENDING)
             self.assertEqual(list(ad.images.values_list('position', flat=True)), [0, 1])
             self.assertTrue(all(photo.image.storage.exists(photo.image.name) for photo in ad.images.all()))
             self.assertEqual(ad.specifications.get().value, '۱۲ گیگابایت')
@@ -283,8 +286,10 @@ class AdvertisementCreateTests(TestCase):
         self.assertFalse(Advertisement.objects.exists())
         self.post_ad(self.data)
         ad = Advertisement.objects.get()
+        ad.status = Advertisement.Status.APPROVED
+        ad.save(update_fields=['status'])
         self.client.post(reverse('core:update_favorite', args=[ad.pk]), {'action': 'add'})
-        ad.is_approved = False
+        ad.status = Advertisement.Status.REJECTED
         ad.save()
         for url in ('core:home', 'core:advertisements', 'core:favorites'):
             self.assertNotContains(self.client.get(reverse(url)), ad.title)
@@ -310,7 +315,7 @@ class AdvertisementCreateTests(TestCase):
             'preset-gpu-interface': '   ',
             'preset-motherboard-socket': 'AM4',
         })
-        self.assertRedirects(response, reverse('core:advertisements'))
+        self.assertRedirects(response, reverse('core:my_advertisements'))
         ad = Advertisement.objects.get()
         self.assertEqual(list(ad.specifications.values_list('name', 'value', 'position')), [
             ('مدل', 'RTX 3060', 0),
@@ -323,7 +328,7 @@ class AdvertisementCreateTests(TestCase):
         response = self.post_ad({
             **self.data, 'specifications-TOTAL_FORMS': '0',
         })
-        self.assertRedirects(response, reverse('core:advertisements'))
+        self.assertRedirects(response, reverse('core:my_advertisements'))
         self.assertFalse(Advertisement.objects.get().specifications.exists())
 
     def test_presets_keep_values_after_validation_error(self):
@@ -340,3 +345,89 @@ class AdvertisementCreateTests(TestCase):
         self.assertEqual(response.context['selected_preset']['model'].value(), 'RTX 3060')
         self.assertIn('memory', response.context['selected_preset'].errors)
         self.assertIn('value', response.context['specifications'].forms[0].errors)
+
+    def test_edit_prefills_and_updates_owned_advertisement(self):
+        self.client.force_login(self.user)
+        self.post_ad({**self.data, 'preset-gpu-model': 'RTX 3060', 'accepts_exchange': 'True'})
+        ad = Advertisement.objects.get()
+        image = ad.images.get()
+        url = reverse('core:advertisement_edit', args=[ad.pk])
+        response = self.client.get(url)
+        self.assertContains(response, 'ویرایش آگهی')
+        self.assertContains(response, '<option value="True" selected>هستم</option>', html=True)
+        self.assertEqual(response.context['form']['title'].value(), ad.title)
+        self.assertEqual(response.context['selected_preset']['model'].value(), 'RTX 3060')
+        self.assertEqual(response.context['specifications'].forms[0]['name'].value(), 'حافظه')
+        self.assertEqual(response.context['existing_images'], [image])
+        self.assertRedirects(self.client.post(url, {
+            **self.data, 'title': 'Updated GPU', 'preset-gpu-model': 'RTX 3070',
+            'specifications-TOTAL_FORMS': '1', 'specifications-0-value': '8GB',
+        }), reverse('core:my_advertisements'))
+        ad.refresh_from_db()
+        self.assertEqual(ad.title, 'Updated GPU')
+        self.assertEqual(ad.images.get(), image)
+        self.assertEqual(list(ad.specifications.values_list('name', 'value')), [('مدل', 'RTX 3070'), ('حافظه', '8GB')])
+        response = self.client.post(url, {**self.data, 'removed_images': str(image.pk)})
+        self.assertIn('images', response.context['form'].errors)
+        self.assertTrue(ad.images.filter(pk=image.pk).exists())
+        other = User.objects.create_user(phone='09121112244', password='testPassword123!')
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.post(url, self.data).status_code, 404)
+
+    def test_admin_moderation_and_resubmission(self):
+        self.client.force_login(self.user)
+        self.post_ad(self.data)
+        ad = Advertisement.objects.get()
+        my_ads = reverse('core:my_advertisements')
+        detail = reverse('core:advertisement_detail', args=[ad.pk])
+        self.assertContains(self.client.get(my_ads), 'در انتظار تأیید')
+        self.assertEqual(self.client.get(detail).status_code, 404)
+
+        admin = User.objects.create_superuser(phone='09121112255', password='testPassword123!')
+        self.client.force_login(admin)
+        admin_url = reverse('admin:core_advertisement_changelist')
+        self.assertContains(self.client.get(admin_url), 'approve_advertisements')
+        for action, status in [('approve_advertisements', Advertisement.Status.APPROVED),
+                               ('reject_advertisements', Advertisement.Status.REJECTED)]:
+            self.client.post(admin_url, {'action': action, '_selected_action': [ad.pk]})
+            ad.refresh_from_db()
+            self.assertEqual(ad.status, status)
+            self.assertEqual(self.client.get(detail).status_code, 200 if status == Advertisement.Status.APPROVED else 404)
+
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(my_ads), 'رد شده')
+        self.assertContains(self.client.get(my_ads), 'bg-rose-500/10')
+        self.assertRedirects(self.client.post(reverse('core:advertisement_edit', args=[ad.pk]), self.data), my_ads)
+        ad.refresh_from_db()
+        self.assertEqual(ad.status, Advertisement.Status.PENDING)
+
+    def test_delete_requires_owner_post_and_removes_related_records(self):
+        self.client.force_login(self.user)
+        self.post_ad(self.data)
+        ad = Advertisement.objects.get()
+        ad.status = Advertisement.Status.APPROVED
+        ad.save(update_fields=['status'])
+        url = reverse('core:advertisement_delete', args=[ad.pk])
+        my_ads = reverse('core:my_advertisements')
+        self.client.post(reverse('core:update_favorite', args=[ad.pk]), {'action': 'add'})
+        response = self.client.get(my_ads)
+        self.assertContains(response, f'data-ad-delete-url="{url}"')
+        self.assertContains(response, 'data-ad-delete-dialog')
+        self.assertContains(response, 'data-lucide="trash-2"')
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+        other = User.objects.create_user(phone='09121112244', password='testPassword123!')
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(url).status_code, 404)
+        self.assertTrue(Advertisement.objects.filter(pk=ad.pk).exists())
+        self.client.logout()
+        self.assertRedirects(self.client.post(url), f"{reverse('accounts:login')}?next={url}")
+
+        self.client.force_login(self.user)
+        self.assertRedirects(self.client.post(url), my_ads)
+        self.assertFalse(Advertisement.objects.filter(pk=ad.pk).exists())
+        self.assertFalse(AdvertisementImage.objects.filter(advertisement_id=ad.pk).exists())
+        self.assertFalse(AdvertisementSpecification.objects.filter(advertisement_id=ad.pk).exists())
+        self.assertFalse(Favorite.objects.filter(advertisement_id=ad.pk).exists())
+        self.assertContains(self.client.get(my_ads), 'هنوز آگهی‌ای ثبت نکرده‌اید.')

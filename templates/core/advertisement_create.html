@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}افزودن آگهی | پی‌سی آنلاین{% endblock %}
+{% block title %}{% if editing %}ویرایش آگهی{% else %}افزودن آگهی{% endif %} | پی‌سی آنلاین{% endblock %}
 {% block content %}
 <section class="relative isolate mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
   <nav aria-label="مسیر صفحه" class="mb-6 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-    <a href="{% url 'core:home' %}" class="hover:text-brand-700 dark:hover:text-brand-400">خانه</a><i data-lucide="chevron-left" class="size-4"></i><span>افزودن آگهی</span>
+    <a href="{% url 'core:home' %}" class="hover:text-brand-700 dark:hover:text-brand-400">خانه</a><i data-lucide="chevron-left" class="size-4"></i><span>{% if editing %}ویرایش آگهی{% else %}افزودن آگهی{% endif %}</span>
   </nav>
   <div class="relative mb-8 overflow-hidden rounded-3xl border border-brand-500/25 bg-slate-900 p-6 text-white sm:p-9">
     <div class="pointer-events-none absolute -top-20 -left-16 size-80 rounded-full bg-brand-400/15 blur-3xl" aria-hidden="true"></div>
     <div class="relative flex items-center gap-5">
-      <div class="grid size-16 shrink-0 place-items-center rounded-2xl border border-brand-400/30 bg-brand-400/10 text-brand-400 sm:size-20"><i data-lucide="package-plus" class="size-9 sm:size-11" stroke-width="1.5"></i></div>
-      <div><h1 class="text-2xl font-bold sm:text-4xl">آگهی جدید ثبت کنید</h1><p class="mt-3 text-sm leading-7 text-slate-300">قطعه خود را معرفی کنید و آن را به خریداران بازار سخت‌افزار نشان دهید.</p></div>
+      <div class="grid size-16 shrink-0 place-items-center rounded-2xl border border-brand-400/30 bg-brand-400/10 text-brand-400 sm:size-20"><i data-lucide="{% if editing %}pencil{% else %}package-plus{% endif %}" class="size-9 sm:size-11" stroke-width="1.5"></i></div>
+      <div><h1 class="text-2xl font-bold sm:text-4xl">{% if editing %}آگهی خود را ویرایش کنید{% else %}آگهی جدید ثبت کنید{% endif %}</h1><p class="mt-3 text-sm leading-7 text-slate-300">{% if editing %}اطلاعات و تصاویر آگهی خود را به‌روزرسانی کنید.{% else %}قطعه خود را معرفی کنید و آن را به خریداران بازار سخت‌افزار نشان دهید.{% endif %}</p></div>
     </div>
   </div>
   <form method="post" enctype="multipart/form-data" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]" data-ad-form>
@@ -54,7 +54,14 @@
           {{ form.images }}
         </label>
         <p data-image-status class="mt-3 text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></p>
-        <div data-image-preview class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+        {% if editing %}
+          <input type="hidden" name="removed_images" value="{{ removed_images }}" data-removed-images>
+        {% endif %}
+        <div data-image-preview class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {% for photo in existing_images %}
+            <img src="{{ photo.image.url }}" alt="تصویر آگهی" data-existing-image="{{ photo.pk }}" class="size-full rounded-xl object-cover">
+          {% endfor %}
+        </div>
         {% for error in form.images.errors %}<p class="mt-2 text-xs text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
       </section>
       <section class="panel p-5 sm:p-7" aria-labelledby="ad-details">
@@ -159,15 +166,15 @@
           <div class="flex items-center gap-3"><span class="listing-control-icon"><i data-lucide="user-check" class="size-5"></i></span><div><p class="text-xs text-slate-500 dark:text-slate-400">ثبت‌کننده آگهی</p><p class="mt-1 font-bold">{{ user.get_full_name|default:user.phone }}</p></div></div>
         </div>
         <div class="p-5">
-          <h2 class="mb-4 text-sm font-bold">راهنمای ثبت آگهی</h2>
+          <h2 class="mb-4 text-sm font-bold">{% if editing %}راهنمای ویرایش آگهی{% else %}راهنمای ثبت آگهی{% endif %}</h2>
           <ul class="space-y-4 text-sm leading-6 text-slate-600 dark:text-slate-300">
             <li class="flex gap-2"><i data-lucide="check-circle" class="mt-1 size-4 shrink-0 text-brand-700 dark:text-brand-400"></i>نام و مدل دقیق قطعه را وارد کنید.</li>
             <li class="flex gap-2"><i data-lucide="check-circle" class="mt-1 size-4 shrink-0 text-brand-700 dark:text-brand-400"></i>از تصاویر واقعی و واضح کالا استفاده کنید.</li>
             <li class="flex gap-2"><i data-lucide="check-circle" class="mt-1 size-4 shrink-0 text-brand-700 dark:text-brand-400"></i>وضعیت قطعه و قیمت را دقیق بنویسید.</li>
           </ul>
           <div class="mt-5 flex gap-2 rounded-xl bg-slate-100 p-3 text-xs leading-6 text-slate-600 dark:bg-slate-950/60 dark:text-slate-400"><i data-lucide="shield-check" class="mt-1 size-5 shrink-0 text-brand-700 dark:text-brand-400"></i>آگهی پس از تأیید در بازار نمایش داده می‌شود.</div>
-          <button type="submit" data-ad-submit class="btn-primary mt-5 w-full"><i data-lucide="send" class="size-5"></i> ثبت آگهی</button>
-          <a href="{% url 'core:advertisements' %}" class="btn-secondary mt-3 w-full">انصراف</a>
+          <button type="submit" data-ad-submit class="btn-primary mt-5 w-full"><i data-lucide="{% if editing %}pencil{% else %}send{% endif %}" class="size-5"></i> {% if editing %}ویرایش آگهی{% else %}ثبت آگهی{% endif %}</button>
+          <a href="{% if editing %}{% url 'core:my_advertisements' %}{% else %}{% url 'core:advertisements' %}{% endif %}" class="btn-secondary mt-3 w-full">انصراف</a>
         </div>
       </div>
     </aside>
@@ -176,18 +183,18 @@
         <span class="grid size-13 place-items-center rounded-2xl bg-brand-400/10 text-brand-700 ring-1 ring-brand-500/20 dark:text-brand-400"><i data-lucide="badge-check" class="size-7" aria-hidden="true"></i></span>
         <button type="button" data-ad-confirm-cancel class="grid size-9 cursor-pointer place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-slate-400 dark:hover:bg-slate-800" aria-label="بستن پنجره تأیید"><i data-lucide="x" class="size-5" aria-hidden="true"></i></button>
       </div>
-      <h2 id="ad-confirm-title" class="text-xl font-bold">آگهی ثبت شود؟</h2>
-      <p id="ad-confirm-description" class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">آیا از ثبت اطلاعات و تصاویر آگهی خود مطمئن هستید؟ آگهی پس از تأیید در بازار نمایش داده می‌شود.</p>
+      <h2 id="ad-confirm-title" class="text-xl font-bold">{% if editing %}آگهی ویرایش شود؟{% else %}آگهی ثبت شود؟{% endif %}</h2>
+      <p id="ad-confirm-description" class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">{% if editing %}آیا از ذخیره تغییرات آگهی خود مطمئن هستید؟ آگهی پس از تأیید مجدد در بازار نمایش داده می‌شود.{% else %}آیا از ثبت اطلاعات و تصاویر آگهی خود مطمئن هستید؟ آگهی پس از تأیید در بازار نمایش داده می‌شود.{% endif %}</p>
       <div class="mt-5 rounded-xl border border-brand-500/20 bg-brand-400/5 p-3">
         <p class="text-xs text-slate-500 dark:text-slate-400">عنوان آگهی</p>
         <p data-ad-confirm-title class="mt-1 break-words text-sm font-semibold"></p>
       </div>
       <div class="mt-6 grid grid-cols-2 gap-3">
         <button type="button" data-ad-confirm-cancel autofocus class="btn-secondary">بازگشت</button>
-        <button type="button" data-ad-confirm-submit class="btn-primary"><i data-lucide="check" class="size-5" aria-hidden="true"></i> ثبت نهایی</button>
+        <button type="button" data-ad-confirm-submit class="btn-primary"><i data-lucide="check" class="size-5" aria-hidden="true"></i> {% if editing %}ذخیره تغییرات{% else %}ثبت نهایی{% endif %}</button>
       </div>
     </dialog>
   </form>
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/advertisement-create.js' %}?v=price-images-1"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/advertisement-create.js' %}?v=edit-images-2"></script>{% endblock %}

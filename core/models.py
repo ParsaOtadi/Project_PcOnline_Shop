@@ -32,6 +32,11 @@ class Advertisement(models.Model):
         NEW = 'new', 'نو'
         USED = 'used', 'کارکرده'
 
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'در انتظار تأیید'
+        APPROVED = 'approved', 'تأیید شده'
+        REJECTED = 'rejected', 'رد شده'
+
     title = models.CharField('عنوان', max_length=160)
     brand = models.CharField('برند', max_length=80, blank=True, db_index=True)
     category = models.CharField('دسته‌بندی', max_length=20, choices=Category.choices)
@@ -44,7 +49,8 @@ class Advertisement(models.Model):
     description = models.TextField('توضیحات')
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                               related_name='advertisements', null=True, blank=True, verbose_name='ثبت‌کننده')
-    is_approved = models.BooleanField('تأیید شده', default=True, db_index=True)
+    status = models.CharField('وضعیت آگهی', max_length=10, choices=Status.choices,
+                              default=Status.PENDING, db_index=True)
     is_demo = models.BooleanField('آگهی نمونه', default=False)
     created_at = models.DateTimeField('زمان ثبت', default=timezone.now, db_index=True)
 
