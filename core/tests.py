@@ -1,4 +1,11 @@
-from django.test import TestCase
+from datetime import datetime, timedelta, timezone
+from io import BytesIO
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from PIL import Image
 from django.urls import reverse
 
 from accounts.models import User
@@ -18,6 +25,27 @@ class AdvertisementTests(TestCase):
         self.assertEqual(response.context['page'].paginator.count, 20)
         self.assertEqual(len(response.context['page']), 12)
         self.assertEqual(len(self.client.get('/ads/?page=2').context['page']), 8)
+
+    def test_publication_date_in_persian(self):
+        ad = Advertisement.objects.get(pk=1)
+        ad.created_at = datetime(2026, 12, 29, 21, 30, tzinfo=timezone.utc)
+        ad.save(update_fields=['created_at'])
+        self.client.post(reverse('core:update_favorite', args=[ad.pk]), {'action': 'add'})
+        cases = (
+            (timedelta(seconds=10), 'لحظاتی پیش'),
+            (timedelta(minutes=15), '۱۵ دقیقه پیش'),
+            (timedelta(hours=3), '۳ ساعت پیش'),
+            (timedelta(hours=23, minutes=59), '۲۳ ساعت پیش'),
+            (timedelta(days=1), '۹ دی'),
+            (timedelta(days=2), '۹ دی'),
+        )
+        for elapsed, expected in cases:
+            with self.subTest(elapsed=elapsed), patch('core.models.timezone.now', return_value=ad.created_at + elapsed):
+                self.assertEqual(ad.formatted_publication_date, expected)
+                self.assertContains(self.client.get(reverse('core:advertisement_detail', args=[ad.pk])), expected)
+                for page in ('core:home', 'core:advertisements', 'core:favorites'):
+                    response = self.client.get(reverse(page))
+                    self.assertContains(response, f'<i data-lucide="clock" class="size-3.5"></i>{expected}')
 
     def test_search_combined_filters_and_sorting(self):
         response = self.client.get('/ads/', {'q': '3060', 'category': 'gpu', 'brand': 'ASUS', 'city': 'اصفهان',
@@ -78,6 +106,11 @@ class AdvertisementCreateTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(phone='09121112233', password='testPassword123!')
         self.url = reverse('core:advertisement_create')
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        settings = override_settings(MEDIA_ROOT=media.name)
+        settings.enable()
+        self.addCleanup(settings.disable)
         self.data = {
             'title': 'کارت گرافیک آزمایشی',
             'category': 'gpu',
@@ -85,6 +118,8 @@ class AdvertisementCreateTests(TestCase):
             'condition': 'used',
             'city': 'تهران',
             'price': '15000000',
+            'accepts_exchange': 'False',
+            'contact_chat': 'on',
             'description': 'کارت گرافیک سالم',
             'specifications-TOTAL_FORMS': '3',
             'specifications-INITIAL_FORMS': '0',
@@ -92,20 +127,113 @@ class AdvertisementCreateTests(TestCase):
             'specifications-0-value': '۱۲ گیگابایت',
         }
 
+    def post_ad(self, data, **kwargs):
+        data = data.copy()
+        if 'images' not in data:
+            output = BytesIO()
+            Image.new('RGB', (20, 20), 'red').save(output, 'PNG')
+            data['images'] = SimpleUploadedFile('photo.png', output.getvalue(), content_type='image/png')
+        return self.client.post(self.url, data, **kwargs)
+
+    def test_image_is_required(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, self.data)
+        self.assertIn('images', response.context['form'].errors)
+        self.assertContains(response, 'حداقل یک تصویر انتخاب کنید.')
+        self.assertFalse(Advertisement.objects.exists())
+
+    def test_formatted_price_is_saved_as_integer(self):
+        self.client.force_login(self.user)
+        for price in ('۱۵٬۰۰۰٬۰۰۰', '15,000,000', '١٥٬٠٠٠٬٠٠٠'):
+            with self.subTest(price=price):
+                response = self.post_ad({**self.data, 'price': price})
+                self.assertRedirects(response, reverse('core:advertisements'))
+                self.assertEqual(Advertisement.objects.latest('pk').price, 15000000)
+
     def test_guest_is_redirected_with_message(self):
-        for response in (self.client.get(self.url, follow=True), self.client.post(self.url, self.data, follow=True)):
+        for response in (self.client.get(self.url, follow=True), self.post_ad(self.data, follow=True)):
             self.assertContains(response, 'ابتدا وارد حساب کاربری خود شوید.')
             self.assertContains(response, 'data-toast="warning"')
         self.assertEqual(self.client.session['auth_next'], self.url)
         self.assertFalse(Advertisement.objects.exists())
 
-    def test_create_with_images_and_specifications(self):
-        from io import BytesIO
-        from tempfile import TemporaryDirectory
-        from django.core.files.uploadedfile import SimpleUploadedFile
-        from django.test import override_settings
-        from PIL import Image
+    def test_exchange_choices_and_persistence(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'مایل به معاوضه هستید؟')
+        self.assertContains(response, '<option value="True">هستم</option>', html=True)
+        self.assertContains(response, '<option value="False" selected>نیستم</option>', html=True)
+        for value, expected in (('True', True), ('False', False)):
+            with self.subTest(value=value):
+                response = self.post_ad({**self.data, 'accepts_exchange': value})
+                self.assertRedirects(response, reverse('core:advertisements'))
+                self.assertIs(Advertisement.objects.latest('pk').accepts_exchange, expected)
 
+    def test_contact_methods_default_and_required(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertTrue(response.context['form']['contact_chat'].value())
+        self.assertFalse(response.context['form']['contact_phone'].value())
+        self.assertContains(response, self.user.phone)
+        data = {key: value for key, value in self.data.items() if key != 'contact_chat'}
+        response = self.post_ad(data)
+        self.assertIn('contact_chat', response.context['form'].errors)
+        self.assertContains(response, 'حداقل یک روش ارتباط را انتخاب کنید.')
+        self.assertFalse(Advertisement.objects.exists())
+
+    def test_contact_methods_persist_and_control_public_phone(self):
+        self.client.force_login(self.user)
+        for phone, chat in ((False, True), (True, False), (True, True)):
+            with self.subTest(phone=phone, chat=chat):
+                data = {key: value for key, value in self.data.items() if key != 'contact_chat'}
+                if phone:
+                    data['contact_phone'] = 'on'
+                if chat:
+                    data['contact_chat'] = 'on'
+                data['phone'] = '09129999999'
+                self.assertRedirects(self.post_ad(data), reverse('core:advertisements'))
+                ad = Advertisement.objects.latest('pk')
+                self.assertIs(ad.contact_phone, phone)
+                self.assertIs(ad.contact_chat, chat)
+                owner_response = self.client.get(reverse('core:advertisement_detail', args=[ad.pk]))
+                if phone:
+                    self.assertContains(owner_response, f'href="tel:{self.user.phone}"')
+                if chat:
+                    self.assertContains(owner_response, 'data-contact-chat ')
+                else:
+                    self.assertNotContains(owner_response, 'data-contact-chat ')
+                self.client.logout()
+                response = self.client.get(reverse('core:advertisement_detail', args=[ad.pk]))
+                if phone:
+                    self.assertContains(response, f'href="tel:{self.user.phone}"')
+                else:
+                    self.assertNotContains(response, self.user.phone)
+                if chat:
+                    self.assertContains(response, 'data-contact-chat ')
+                else:
+                    self.assertNotContains(response, 'data-contact-chat ')
+                self.assertNotContains(response, '09129999999')
+                self.client.force_login(self.user)
+
+    def test_contact_selection_survives_other_validation_error(self):
+        self.client.force_login(self.user)
+        data = {key: value for key, value in self.data.items() if key != 'contact_chat'}
+        response = self.post_ad({**data, 'contact_phone': 'on', 'price': '-1'})
+        self.assertTrue(response.context['form']['contact_phone'].value())
+        self.assertFalse(response.context['form']['contact_chat'].value())
+        self.assertNotContains(response, 'data-phone-disclosure hidden')
+        self.assertFalse(Advertisement.objects.exists())
+
+    def test_exchange_validation_retains_selection(self):
+        self.client.force_login(self.user)
+        for value in ('', 'invalid'):
+            response = self.post_ad({**self.data, 'accepts_exchange': value})
+            self.assertIn('accepts_exchange', response.context['form'].errors)
+        response = self.post_ad({**self.data, 'price': '-1', 'accepts_exchange': 'True'})
+        self.assertContains(response, '<option value="True" selected>هستم</option>', html=True)
+        self.assertFalse(Advertisement.objects.exists())
+
+    def test_create_with_images_and_specifications(self):
         self.client.force_login(self.user)
         self.assertContains(self.client.get(self.url), 'آگهی جدید ثبت کنید')
         output = BytesIO()
@@ -117,7 +245,7 @@ class AdvertisementCreateTests(TestCase):
         self.data['owner'] = '9999'
         self.data['is_approved'] = 'false'
         with TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
-            response = self.client.post(self.url, self.data, follow=True)
+            response = self.post_ad(self.data, follow=True)
             self.assertContains(response, 'آگهی شما با موفقیت ثبت شد.')
             ad = Advertisement.objects.get()
             self.assertEqual(ad.owner, self.user)
@@ -129,10 +257,10 @@ class AdvertisementCreateTests(TestCase):
 
     def test_invalid_form_and_unapproved_visibility(self):
         self.client.force_login(self.user)
-        response = self.client.post(self.url, {**self.data, 'price': '-1'})
+        response = self.post_ad({**self.data, 'price': '-1'})
         self.assertTrue(response.context['form'].errors)
         self.assertFalse(Advertisement.objects.exists())
-        self.client.post(self.url, self.data)
+        self.post_ad(self.data)
         ad = Advertisement.objects.get()
         self.client.post(reverse('core:update_favorite', args=[ad.pk]), {'action': 'add'})
         ad.is_approved = False
@@ -154,7 +282,7 @@ class AdvertisementCreateTests(TestCase):
         self.assertEqual([field.label for field in groups['gpu']], ['مدل', 'حافظه گرافیکی', 'رابط'])
         self.assertEqual([field.label for field in groups['motherboard']], ['چیپ‌ست', 'سوکت', 'فرم‌فکتور'])
 
-        response = self.client.post(self.url, {
+        response = self.post_ad({
             **self.data,
             'preset-gpu-model': 'RTX 3060',
             'preset-gpu-memory': '12GB',
@@ -171,7 +299,7 @@ class AdvertisementCreateTests(TestCase):
 
     def test_all_specifications_are_optional(self):
         self.client.force_login(self.user)
-        response = self.client.post(self.url, {
+        response = self.post_ad({
             **self.data, 'specifications-TOTAL_FORMS': '0',
         })
         self.assertRedirects(response, reverse('core:advertisements'))
@@ -179,7 +307,7 @@ class AdvertisementCreateTests(TestCase):
 
     def test_presets_keep_values_after_validation_error(self):
         self.client.force_login(self.user)
-        response = self.client.post(self.url, {
+        response = self.post_ad({
             **self.data,
             'preset-gpu-model': 'RTX 3060',
             'preset-gpu-memory': 'x' * 251,

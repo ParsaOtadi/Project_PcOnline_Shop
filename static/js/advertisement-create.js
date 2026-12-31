@@ -1,4 +1,40 @@
 (() => {
+    const input = document.querySelector('[data-ad-price]');
+    if (!input) return;
+
+    const digits = /[0-9۰-۹٠-٩]/g;
+
+    function formatPrice() {
+        const cursor = input.selectionStart;
+        const digitsBeforeCursor = (input.value.slice(0, cursor).match(digits) || []).length;
+        const value = input.value.replace(/[,٬]/g, '');
+        if (value && !/^[0-9۰-۹٠-٩]+$/.test(value)) {
+            input.setCustomValidity('قیمت را به صورت عدد صحیح وارد کنید.');
+            return;
+        }
+
+        input.setCustomValidity('');
+        const persian = value.replace(digits, digit => {
+            const code = digit.charCodeAt(0);
+            const number = code >= 0x06F0 ? code - 0x06F0 : code >= 0x0660 ? code - 0x0660 : code - 48;
+            return String.fromCharCode(0x06F0 + number);
+        });
+        input.value = persian.replace(/([۰-۹])(?=(?:[۰-۹]{3})+$)/g, '$1٬');
+
+        let position = 0;
+        let count = 0;
+        while (position < input.value.length && count < digitsBeforeCursor) {
+            if (input.value[position] !== '٬') count++;
+            position++;
+        }
+        input.setSelectionRange(position, position);
+    }
+
+    input.addEventListener('input', formatPrice);
+    formatPrice();
+})();
+
+(() => {
     const input = document.querySelector('[data-ad-images]');
     const preview = document.querySelector('[data-image-preview]');
     const status = document.querySelector('[data-image-status]');
@@ -22,6 +58,7 @@
         urls = [];
         preview.replaceChildren();
 
+        input.setCustomValidity(files.length ? '' : 'حداقل یک تصویر انتخاب کنید.');
         const count = files.length ? number.format(files.length) + ' از ۶ تصویر انتخاب شده است.' : '';
         status.textContent = [count, message].filter(Boolean).join(' ');
 
@@ -94,6 +131,10 @@
         syncInput();
         renderImages();
         input.focus();
+    });
+
+    input.addEventListener('invalid', () => {
+        if (!files.length) status.textContent = 'حداقل یک تصویر انتخاب کنید.';
     });
 
     renderImages();
@@ -226,8 +267,29 @@
     let confirmed = false;
     let submitting = false;
 
+    const phone = form.querySelector('[data-contact-phone]');
+    const chat = form.querySelector('[data-contact-chat]');
+    const disclosure = form.querySelector('[data-phone-disclosure]');
+    const contactError = form.querySelector('[data-contact-error]');
+    function syncContact() {
+        const invalid = !phone.checked && !chat.checked;
+        disclosure.hidden = !phone.checked;
+        contactError.textContent = invalid ? 'حداقل یک روش ارتباط را انتخاب کنید.' : '';
+        phone.setAttribute('aria-invalid', String(invalid));
+        chat.setAttribute('aria-invalid', String(invalid));
+        return !invalid;
+    }
+    phone.addEventListener('change', syncContact);
+    chat.addEventListener('change', syncContact);
+    syncContact();
+
     form.addEventListener('submit', event => {
         if (event.defaultPrevented) return;
+        if (!syncContact()) {
+            event.preventDefault();
+            phone.focus();
+            return;
+        }
         if (submitting) {
             event.preventDefault();
             return;

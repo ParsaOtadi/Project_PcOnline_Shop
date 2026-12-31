@@ -1,8 +1,11 @@
+from urllib.parse import unquote, urlsplit
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.hashers import make_password
 from django.shortcuts import redirect, render
+from django.urls import Resolver404, resolve
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -29,6 +32,10 @@ def finish_login(request, user):
         ], ignore_conflicts=True)
     messages.success(request, 'با موفقیت وارد حساب خود شدید.')
     if url_has_allowed_host_and_scheme(next_url, {request.get_host()}, require_https=request.is_secure()):
+        try:
+            resolve(unquote(urlsplit(next_url).path) or '/')
+        except Resolver404:
+            return redirect('core:home')
         return redirect(next_url)
     return redirect('core:home')
 

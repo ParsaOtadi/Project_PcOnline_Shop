@@ -62,3 +62,26 @@ OTP_PHONE_REQUEST_LIMIT = env.int('OTP_PHONE_REQUEST_LIMIT', default=3)
 OTP_IP_REQUEST_LIMIT = env.int('OTP_IP_REQUEST_LIMIT', default=20)
 OTP_SIGNUP_TTL_SECONDS = env.int('OTP_SIGNUP_TTL_SECONDS', default=600)
 OTP_SENDER = env('OTP_SENDER', default='accounts.delivery.console_sender' if DEBUG else 'accounts.delivery.disabled_sender')
+
+# Keep local OTP delivery visible through the server console on both WSGI and ASGI.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'otp_console': {
+            'class': 'logging.StreamHandler',
+            'stream': 'ext://sys.stderr',
+            'filters': ['require_debug_true'],
+        },
+    },
+    'filters': {
+        'require_debug_true': {'()': 'django.utils.log.RequireDebugTrue'},
+    },
+    'loggers': {
+        'accounts.delivery': {
+            'handlers': ['otp_console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}

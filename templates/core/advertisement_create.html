@@ -26,10 +26,17 @@
         </div>
         <div class="grid gap-5 sm:grid-cols-2">
           {% for field in form %}
-            {% if field.name != 'description' and field.name != 'images' %}
+            {% if field.name != 'description' and field.name != 'images' and field.name != 'contact_phone' and field.name != 'contact_chat' %}
               <div class="{% if field.name == 'title' %}sm:col-span-2{% endif %}">
                 <label for="{{ field.id_for_label }}" class="mb-2 block text-sm font-semibold">{{ field.label }} {% if field.field.required %}<span class="text-brand-700 dark:text-brand-400">*</span>{% else %}<span class="text-xs font-normal text-slate-500">(اختیاری)</span>{% endif %}</label>
-                {{ field }}
+                {% if field.name == 'price' %}
+                  <div class="relative">
+                    {{ field }}
+                    <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-slate-500 dark:text-slate-400" aria-hidden="true">تومان</span>
+                  </div>
+                {% else %}
+                  {{ field }}
+                {% endif %}
                 {% for error in field.errors %}<p class="mt-2 text-xs text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
               </div>
             {% endif %}
@@ -39,7 +46,7 @@
       <section class="panel p-5 sm:p-7" aria-labelledby="ad-photos">
         <div class="mb-5 flex items-center gap-3">
           <span class="listing-control-icon"><i data-lucide="images" class="size-6"></i></span>
-          <div><h2 id="ad-photos" class="font-bold sm:text-lg">تصاویر کالا <span class="text-xs font-normal text-slate-500">(اختیاری)</span></h2><p class="mt-1 text-xs text-slate-500 dark:text-slate-400">عکس اول به عنوان تصویر اصلی آگهی نمایش داده می‌شود.</p></div>
+          <div><h2 id="ad-photos" class="font-bold sm:text-lg">تصاویر کالا <span class="text-brand-700 dark:text-brand-400">*</span></h2><p id="ad-photos-hint" class="mt-1 text-xs text-slate-500 dark:text-slate-400">حداقل یک عکس باید اضافه کنید. عکس اول به عنوان تصویر اصلی آگهی نمایش داده می‌شود.</p></div>
         </div>
         <label for="{{ form.images.id_for_label }}" class="relative flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-brand-500/45 bg-brand-400/5 p-5 text-center transition hover:border-brand-500 hover:bg-brand-400/10 focus-within:ring-2 focus-within:ring-brand-500">
           <i data-lucide="image-plus" class="size-9 text-brand-700 dark:text-brand-400"></i>
@@ -117,6 +124,34 @@
           </div>
         </div>
       </section>
+      <section class="panel p-5 sm:p-7" aria-labelledby="ad-contact" data-contact-section>
+        <div class="mb-5 flex items-center gap-3">
+          <span class="listing-control-icon"><i data-lucide="messages-square" class="size-6"></i></span>
+          <div><h2 id="ad-contact" class="font-bold sm:text-lg">روش ارتباط با شما</h2><p id="contact-hint" class="mt-1 text-xs text-slate-500 dark:text-slate-400">حداقل یک روش ارتباط را انتخاب کنید. می‌توانید هر دو گزینه را انتخاب کنید.</p></div>
+        </div>
+        <fieldset aria-labelledby="ad-contact" aria-describedby="contact-hint contact-error" class="contact-options">
+          <label for="{{ form.contact_phone.id_for_label }}" class="contact-option">
+            {{ form.contact_phone }}
+            <span class="contact-option-icon"><i data-lucide="phone" class="size-5" aria-hidden="true"></i></span>
+            <span class="contact-option-copy"><strong>تماس تلفنی</strong><small>تماس مستقیم با شما</small></span>
+            <span class="contact-option-check" aria-hidden="true"><i data-lucide="check" class="size-4" stroke-width="3"></i></span>
+          </label>
+          <label for="{{ form.contact_chat.id_for_label }}" class="contact-option">
+            {{ form.contact_chat }}
+            <span class="contact-option-icon"><i data-lucide="message-circle" class="size-5" aria-hidden="true"></i></span>
+            <span class="contact-option-copy"><strong>پیام در چت</strong><small>دریافت پیام در سایت</small></span>
+            <span class="contact-option-check" aria-hidden="true"><i data-lucide="check" class="size-4" stroke-width="3"></i></span>
+          </label>
+        </fieldset>
+        <div id="phone-disclosure" data-phone-disclosure {% if not form.contact_phone.value %}hidden{% endif %} class="contact-disclosure">
+          <div class="contact-disclosure-heading">
+            <span class="flex items-center gap-2 font-semibold"><i data-lucide="smartphone" class="size-4" aria-hidden="true"></i> شماره تماس شما</span>
+            <bdi dir="ltr" class="contact-number">{{ user.phone }}</bdi>
+          </div>
+          <p class="contact-disclosure-note"><i data-lucide="info" class="size-4 shrink-0" aria-hidden="true"></i><span>این شماره از حساب کاربری شما دریافت شده و با انتخاب تماس تلفنی، در آگهی به خریداران نمایش داده می‌شود.</span></p>
+        </div>
+        <p id="contact-error" data-contact-error role="alert" class="contact-error text-xs text-rose-600 dark:text-rose-400">{% for error in form.contact_chat.errors %}{{ error }}{% endfor %}</p>
+      </section>
     </div>
     <aside class="space-y-5 lg:sticky lg:top-24">
       <div class="panel overflow-hidden">
@@ -155,4 +190,4 @@
   </form>
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/advertisement-create.js' %}?v=confirm-3"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/advertisement-create.js' %}?v=price-images-1"></script>{% endblock %}

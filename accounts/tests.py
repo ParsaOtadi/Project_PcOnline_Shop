@@ -1,7 +1,7 @@
 from datetime import timedelta
 from unittest.mock import patch
 from django.conf import settings
-from django.test import Client, TestCase, override_settings
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from .delivery import DeliveryError, console_sender
@@ -48,6 +48,22 @@ class AuthenticationTests(TestCase):
         self.assertRedirects(self.verify(), '/?source=login')
         self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
         self.assertEqual(User.objects.count(), 1)
+
+    def test_removed_destination_falls_back_after_login(self):
+        User.objects.create_user(PHONE)
+        self.client.get(self.url, {'next': '/chats/'})
+        self.request_otp()
+        self.assertRedirects(self.verify(), reverse('core:home'))
+        self.assertNotIn('auth_next', self.client.session)
+
+    def test_removed_destination_falls_back_after_signup(self):
+        self.client.get(self.url, {'next': '/chats/'})
+        self.request_otp()
+        self.verify()
+        response = self.client.post(self.url, {
+            'action': 'signup', 'first_name': 'Ali', 'last_name': 'Rezaei',
+        })
+        self.assertRedirects(response, reverse('core:home'))
 
     def test_external_redirect_is_rejected(self):
         User.objects.create_user(PHONE)
@@ -142,3 +158,23 @@ class AuthenticationTests(TestCase):
     def test_console_delivery_disabled_in_production(self):
         with self.assertRaises(DeliveryError):
             console_sender(PHONE, CODE)
+
+
+class ConsoleDeliveryTests(SimpleTestCase):
+    @override_settings(DEBUG=True)
+    def test_development_code_reaches_console(self):
+        from io import StringIO
+        import logging
+        from unittest.mock import patch
+
+        output = StringIO()
+        logger = logging.getLogger('accounts.delivery')
+        with patch.object(logger.handlers[0], 'stream', output):
+            console_sender(PHONE, CODE)
+        self.assertIn(f'[Development OTP] {PHONE}: {CODE}', output.getvalue())
+
+    @override_settings(DEBUG=False)
+    def test_production_does_not_log_code(self):
+        with self.assertNoLogs('accounts.delivery'):
+            with self.assertRaises(DeliveryError):
+                console_sender(PHONE, CODE)

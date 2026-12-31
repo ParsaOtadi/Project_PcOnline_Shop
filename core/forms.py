@@ -43,6 +43,8 @@ class MultipleImageField(forms.ImageField):
 
     def clean(self, data, initial=None):
         files = data or []
+        if self.required and not files:
+            raise forms.ValidationError('حداقل یک تصویر انتخاب کنید.', code='required')
         if len(files) > 6:
             raise forms.ValidationError('حداکثر ۶ تصویر انتخاب کنید.')
         images = []
@@ -56,15 +58,33 @@ class MultipleImageField(forms.ImageField):
         return images
 
 
+class AdvertisementPriceField(forms.IntegerField):
+    def to_python(self, value):
+        if isinstance(value, str):
+            value = value.replace(',', '').replace('٬', '')
+        return super().to_python(value)
+
+
 class AdvertisementCreateForm(forms.ModelForm):
-    images = MultipleImageField(label='تصاویر کالا', required=False, widget=MultipleImageInput(
-        attrs={'accept': 'image/jpeg,image/png,image/webp', 'data-ad-images': ''}))
-    price = forms.IntegerField(label='قیمت (تومان)', min_value=0, max_value=10**15,
-                               widget=forms.TextInput(attrs={'inputmode': 'numeric', 'placeholder': 'مثلاً ۱۵۰۰۰۰۰۰'}))
+    contact_phone = forms.BooleanField(label='تماس تلفنی', required=False, widget=forms.CheckboxInput(
+        attrs={'class': 'contact-checkbox', 'aria-describedby': 'contact-hint phone-disclosure', 'data-contact-phone': ''}))
+    contact_chat = forms.BooleanField(label='پیام در چت', required=False, initial=True, widget=forms.CheckboxInput(
+        attrs={'class': 'contact-checkbox', 'aria-describedby': 'contact-hint contact-error', 'data-contact-chat': ''}))
+    accepts_exchange = forms.TypedChoiceField(
+        label='مایل به معاوضه هستید؟',
+        choices=(('True', 'هستم'), ('False', 'نیستم')),
+        coerce=lambda value: value == 'True',
+        initial=False,
+    )
+    images = MultipleImageField(label='تصاویر کالا', required=True, widget=MultipleImageInput(
+        attrs={'accept': 'image/jpeg,image/png,image/webp', 'data-ad-images': '', 'aria-describedby': 'ad-photos-hint'}))
+    price = AdvertisementPriceField(label='قیمت (تومان)', min_value=0, max_value=10**15,
+                               widget=forms.TextInput(attrs={'inputmode': 'numeric', 'placeholder': 'مثلاً ۱۵٬۰۰۰٬۰۰۰', 'data-ad-price': '', 'dir': 'ltr'}))
 
     class Meta:
         model = Advertisement
-        fields = ('title', 'category', 'brand', 'condition', 'city', 'price', 'description')
+        fields = ('title', 'category', 'brand', 'condition', 'city', 'price', 'accepts_exchange', 'description',
+                  'contact_phone', 'contact_chat')
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'مثلاً کارت گرافیک RTX 3060 ایسوس'}),
             'brand': forms.TextInput(attrs={'placeholder': 'مثلاً ASUS'}),
@@ -76,6 +96,12 @@ class AdvertisementCreateForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in ('category', 'condition'):
             self.fields[field].choices = [('', 'انتخاب کنید'), *self.fields[field].choices[1:]]
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get('contact_phone') and not cleaned.get('contact_chat'):
+            self.add_error('contact_chat', 'حداقل یک روش ارتباط را انتخاب کنید.')
+        return cleaned
 
 
 # Suggested specifications follow the hardware categories used in the marketplace.

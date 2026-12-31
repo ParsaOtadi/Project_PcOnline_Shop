@@ -5,7 +5,9 @@
       <span class="whitespace-nowrap text-base tracking-tight sm:text-xl">پی‌سی <span class="text-brand-700 dark:text-brand-400">آنلاین</span></span>
     </a>
     <div class="hidden items-center gap-3 lg:flex">
-      <a href="{% url 'core:advertisement_create' %}" class="btn-primary"><i data-lucide="plus" class="size-5"></i> افزودن آگهی</a>
+      {% if request.resolver_match.view_name != 'core:advertisement_create' and request.resolver_match.view_name != 'core:home' %}
+        <a href="{% url 'core:advertisement_create' %}" class="btn-primary"><i data-lucide="plus" class="size-5"></i> افزودن آگهی</a>
+      {% endif %}
       {% if user.is_authenticated %}
         <a href="{% url 'core:favorites' %}" class="btn-secondary !p-3" aria-label="علاقه‌مندی‌ها" title="علاقه‌مندی‌ها"><i data-lucide="heart" class="size-5"></i></a>
       {% endif %}
@@ -26,7 +28,9 @@
     </div>
     <div class="mobile-menu-clip">
       <div class="p-2">
-        <a href="{% url 'core:advertisement_create' %}" class="mobile-menu-item text-brand-700 dark:text-brand-400"><i data-lucide="badge-plus" class="size-5" aria-hidden="true"></i><span>افزودن آگهی</span></a>
+        {% if request.resolver_match.view_name != 'core:advertisement_create' and request.resolver_match.view_name != 'core:home' %}
+          <a href="{% url 'core:advertisement_create' %}" class="mobile-menu-item text-brand-700 dark:text-brand-400"><i data-lucide="badge-plus" class="size-5" aria-hidden="true"></i><span>افزودن آگهی</span></a>
+        {% endif %}
         {% if user.is_authenticated %}
           <a href="{% url 'core:favorites' %}" class="mobile-menu-item"><i data-lucide="heart" class="size-5" aria-hidden="true"></i><span>علاقه‌مندی‌ها</span></a>
         {% endif %}

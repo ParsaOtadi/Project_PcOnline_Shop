@@ -1,3 +1,5 @@
+import jdatetime
+
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
@@ -36,6 +38,9 @@ class Advertisement(models.Model):
     price = models.PositiveBigIntegerField('قیمت (تومان)')
     city = models.CharField('شهر', max_length=80)
     condition = models.CharField('وضعیت کالا', max_length=10, choices=Condition.choices)
+    accepts_exchange = models.BooleanField('مایل به معاوضه هستید؟', default=False)
+    contact_phone = models.BooleanField('تماس تلفنی', default=False)
+    contact_chat = models.BooleanField('پیام در چت', default=True)
     description = models.TextField('توضیحات')
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
                               related_name='advertisements', null=True, blank=True, verbose_name='ثبت‌کننده')
@@ -55,6 +60,25 @@ class Advertisement(models.Model):
     @property
     def formatted_price(self):
         return f'{self.price:,}'.translate(str.maketrans('0123456789,', '۰۱۲۳۴۵۶۷۸۹٬'))
+
+    @property
+    def formatted_publication_date(self):
+        elapsed = (timezone.now() - self.created_at).total_seconds()
+        if elapsed < 60:
+            return 'لحظاتی پیش'
+        digits = str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹')
+        if elapsed < 3600:
+            return f'{int(elapsed // 60)} دقیقه پیش'.translate(digits)
+        if elapsed < 86400:
+            return f'{int(elapsed // 3600)} ساعت پیش'.translate(digits)
+
+        local_date = timezone.localdate(self.created_at)
+        jalali_date = jdatetime.date.fromgregorian(date=local_date)
+        months = (
+            'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+            'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند',
+        )
+        return f'{jalali_date.day} {months[jalali_date.month - 1]}'.translate(digits)
 
     def __str__(self):
         return self.title
