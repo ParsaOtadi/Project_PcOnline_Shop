@@ -4,8 +4,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.views import LogoutView
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
-from django.urls import Resolver404, resolve
+from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
@@ -14,6 +16,14 @@ from django.views.decorators.http import require_http_methods
 from .forms import CodeForm, PhoneForm, SignupForm
 from .models import User
 from .services import OTPError, request_code, verify_code
+
+
+class AccountLogoutView(LogoutView):
+    def post(self, request, *args, **kwargs):
+        response = super().post(request, *args, **kwargs)
+        if request.headers.get('X-Logout-Ajax') == '1':
+            return JsonResponse({'redirect': getattr(response, 'url', reverse('core:home'))})
+        return response
 
 def finish_login(request, user):
     next_url = request.session.pop('auth_next', '')
@@ -35,9 +45,13 @@ def finish_login(request, user):
         try:
             resolve(unquote(urlsplit(next_url).path) or '/')
         except Resolver404:
-            return redirect('core:home')
-        return redirect(next_url)
-    return redirect('core:home')
+            next_url = ''
+    else:
+        next_url = ''
+    destination = next_url or reverse('core:home')
+    if request.headers.get('X-Login-Ajax') == '1':
+        return JsonResponse({'redirect': destination})
+    return redirect(destination)
 
 @never_cache
 @sensitive_post_parameters('code')

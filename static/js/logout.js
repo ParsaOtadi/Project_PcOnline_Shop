@@ -3,13 +3,14 @@
   if (!dialog) return;
   const logoutUrl = new URL(dialog.dataset.logoutUrl, window.location.href);
   let pendingForm = null;
-  let confirmedForm = null;
+  let submitting = false;
 
   const isLogout = (url) => {
     const target = new URL(url, window.location.href);
     return target.origin === logoutUrl.origin && target.pathname === logoutUrl.pathname;
   };
   const askToLogout = (form) => {
+    if (submitting) return;
     pendingForm = form;
     if (!dialog.open) dialog.showModal();
   };
@@ -17,8 +18,7 @@
   // Intercept submissions as well as links, so mouse and keyboard actions agree.
   document.addEventListener('submit', (event) => {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !isLogout(form.action)) return;
-    if (form === confirmedForm) return;
+    if (!(form instanceof HTMLFormElement) || !isLogout(form.getAttribute('action') || window.location.href)) return;
     event.preventDefault();
     askToLogout(form);
   });
@@ -32,12 +32,22 @@
     button.addEventListener('click', () => { pendingForm = null; dialog.close(); });
   });
   dialog.addEventListener('cancel', () => { pendingForm = null; });
-  dialog.querySelector('[data-logout-confirm]').addEventListener('click', () => {
+  dialog.querySelector('[data-logout-confirm]').addEventListener('click', async () => {
     const form = pendingForm;
-    if (!form) return;
+    if (!form || submitting) return;
     pendingForm = null;
     dialog.close();
-    confirmedForm = form;
-    try { form.requestSubmit(); } finally { confirmedForm = null; }
+    submitting = true;
+    try {
+      const response = await fetch(form.getAttribute('action') || logoutUrl.href, {
+        method: 'POST', body: new FormData(form), headers: { 'X-Logout-Ajax': '1' },
+      });
+      if (!response.ok) throw new Error('خروج از حساب انجام نشد.');
+      const result = await response.json();
+      window.location.replace(result.redirect);
+    } catch (error) {
+      window.notify?.(error.message, 'error');
+      submitting = false;
+    }
   });
 })();

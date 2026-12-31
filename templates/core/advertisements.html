@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}همه آگهی‌ها | پی‌سی آنلاین{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
+<section data-ajax-list class="mx-auto max-w-7xl px-4 py-8 sm:px-8 sm:py-12">
   <nav aria-label="مسیر صفحه" class="mb-6 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><a href="{% url 'core:home' %}" class="hover:text-brand-700 dark:hover:text-brand-400">خانه</a><i data-lucide="chevron-left" class="size-4"></i><span>آگهی‌ها</span></nav>
   <div class="mb-7"><h1 class="text-3xl font-bold sm:text-4xl">آگهی‌های قطعات کامپیوتر</h1><p class="mt-3 text-sm text-slate-600 dark:text-slate-400">قطعه موردنظرتان را از میان آگهی‌ها پیدا کنید.</p></div>
   <form method="get" action="{% url 'core:advertisements' %}" class="listing-controls">
@@ -50,7 +50,7 @@
   </form>
   <div class="my-6 flex flex-wrap items-center justify-between gap-3"><p class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400"><i data-lucide="layout-grid" class="size-4 text-brand-700 dark:text-brand-400"></i><span class="font-bold text-slate-900 dark:text-slate-100">{{ page.paginator.count }}</span> آگهی پیدا شد</p>{% if request.GET %}<a href="{% url 'core:advertisements' %}" class="listing-reset inline-flex items-center gap-1.5"><i data-lucide="rotate-ccw" class="size-3.5"></i> نمایش همه آگهی‌ها</a>{% endif %}</div>
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-    {% for ad in page %}{% include 'includes/ad_card.html' %}{% empty %}<div class="col-span-full rounded-2xl border border-dashed border-slate-300 py-15 text-center dark:border-slate-700"><i data-lucide="search-x" class="mx-auto mb-4 size-10 text-brand-700 dark:text-brand-400"></i><p class="font-bold">آگهی مطابق جست‌وجوی شما پیدا نشد.</p><a class="btn-secondary mt-4" href="{% url 'core:advertisements' %}">حذف فیلترها</a></div>{% endfor %}
+    {% for ad in page %}{% include 'includes/ad_card.html' %}{% empty %}<div class="col-span-full rounded-2xl border border-dashed border-slate-300 py-15 text-center dark:border-slate-700"><i data-lucide="search-x" class="mx-auto mb-4 size-10 text-brand-700 dark:text-brand-400"></i><p class="font-bold">آگهی مطابق جست‌وجوی شما پیدا نشد.</p><a data-ajax-list-link class="btn-secondary mt-4" href="{% url 'core:advertisements' %}">حذف فیلترها</a></div>{% endfor %}
   </div>
   {% include 'includes/pagination.html' %}
 </section>

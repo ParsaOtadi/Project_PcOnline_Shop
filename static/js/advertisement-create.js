@@ -277,6 +277,7 @@
     const title = form.querySelector('#id_title');
     const previewTitle = dialog.querySelector('[data-ad-confirm-title]');
     const confirm = dialog.querySelector('[data-ad-confirm-submit]');
+    const errorPanel = form.querySelector('[data-ad-ajax-errors]');
     let confirmed = false;
     let submitting = false;
 
@@ -296,6 +297,41 @@
     chat.addEventListener('change', syncContact);
     syncContact();
 
+    async function saveAdvertisement() {
+        submitting = true;
+        submit.disabled = true;
+        errorPanel.hidden = true;
+        let saved = false;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' },
+            });
+            const result = await response.json();
+            if (response.ok && result.redirect) {
+                saved = true;
+                window.location.replace(result.redirect);
+                return;
+            }
+            if (!result.errors?.length) throw new Error('ذخیره آگهی انجام نشد.');
+            const list = errorPanel.querySelector('ul');
+            list.replaceChildren();
+            result.errors.forEach(error => {
+                const item = document.createElement('li');
+                item.textContent = error.label ? `${error.label}: ${error.message}` : error.message;
+                list.append(item);
+            });
+            errorPanel.hidden = false;
+            errorPanel.focus();
+        } catch {
+            window.notify?.('ذخیره آگهی انجام نشد. لطفاً دوباره تلاش کنید.', 'error');
+        } finally {
+            if (!saved) {
+                submitting = false;
+                submit.disabled = false;
+            }
+        }
+    }
+
     form.addEventListener('submit', event => {
         if (event.defaultPrevented) return;
         if (!syncContact()) {
@@ -308,8 +344,8 @@
             return;
         }
         if (confirmed) {
-            submitting = true;
-            submit.disabled = true;
+            event.preventDefault();
+            saveAdvertisement();
             return;
         }
 

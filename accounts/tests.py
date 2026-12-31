@@ -106,6 +106,17 @@ class AuthenticationTests(TestCase):
         self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
         self.assertEqual(User.objects.count(), 1)
 
+    def test_ajax_login_and_logout_return_navigation_destinations(self):
+        user = User.objects.create_user(PHONE)
+        self.client.get(self.url, {'next': '/ads/'})
+        self.request_otp()
+        response = self.client.post(self.url, {'action': 'verify', 'code': CODE}, HTTP_X_LOGIN_AJAX='1')
+        self.assertEqual(response.json(), {'redirect': '/ads/'})
+        self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+        response = self.client.post(reverse('accounts:logout'), HTTP_X_LOGOUT_AJAX='1')
+        self.assertEqual(response.json(), {'redirect': reverse('core:home')})
+        self.assertNotIn('_auth_user_id', self.client.session)
+
     def test_removed_destination_falls_back_after_login(self):
         User.objects.create_user(PHONE)
         self.client.get(self.url, {'next': '/chats/'})

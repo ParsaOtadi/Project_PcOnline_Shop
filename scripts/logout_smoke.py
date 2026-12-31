@@ -25,7 +25,9 @@ with sync_playwright() as playwright:
     def respond(route):
         if route.request.method == 'POST':
             requests.append(route.request)
-        route.fulfill(content_type='text/html', body='<html></html>')
+            route.fulfill(content_type='application/json', body='{"redirect":"/"}')
+        else:
+            route.fulfill(content_type='text/html', body='<html></html>')
     page.route('http://pc-shop.test/**', respond)
     page.goto('http://pc-shop.test/')
     page.set_content(f'<html dir="rtl" data-theme="dark"><body>{header}{modal}</body></html>')
@@ -33,7 +35,7 @@ with sync_playwright() as playwright:
     page.add_script_tag(path=str(ROOT / 'static/dist/lucide.js'))
     page.add_script_tag(path=str(ROOT / 'static/js/app.js'))
     page.add_script_tag(path=str(ROOT / 'static/js/logout.js'))
-    trigger = page.locator('[data-logout-form] button')
+    trigger = page.locator('nav [data-logout-form] button')
     dialog = page.locator('[data-logout-dialog]')
     expect(trigger).to_have_text('')
     expect(trigger.locator('svg')).to_have_count(1)
@@ -42,14 +44,20 @@ with sync_playwright() as playwright:
         page.evaluate('theme => document.documentElement.dataset.theme = theme', theme)
         for width in (1280, 360, 320):
             page.set_viewport_size({'width': width, 'height': 850})
-            trigger.click()
+            if width < 1024:
+                page.locator('[data-menu-toggle]').click()
+                page.locator('[data-mobile-menu] [data-logout-form] button').click()
+            else:
+                trigger.click()
             expect(dialog).to_be_visible()
             expect(dialog.locator('[autofocus]')).to_be_focused()
             box = dialog.bounding_box()
             assert box['x'] >= 0 and box['x'] + box['width'] <= width, box
             dialog.locator('[autofocus]').click()
             expect(dialog).not_to_be_visible()
-            expect(trigger).to_be_focused()
+            if width >= 1024:
+                expect(trigger).to_be_focused()
+    page.set_viewport_size({'width': 1280, 'height': 850})
     trigger.press('Enter')
     expect(dialog).to_be_visible()
     page.keyboard.press('Escape')
@@ -71,10 +79,13 @@ with sync_playwright() as playwright:
     expect(dialog).to_be_visible()
     assert not requests
     dialog.locator('[data-logout-confirm]').click()
-    page.wait_for_url('http://pc-shop.test/account/logout/')
+    expect(page.locator('[data-logout-dialog]')).to_have_count(0)
+    expect(page).to_have_url('http://pc-shop.test/')
     assert len(requests) == 1
     assert requests[0].method == 'POST'
-    assert 'csrfmiddlewaretoken=test-csrf-token' in requests[0].post_data
+    assert 'name="csrfmiddlewaretoken"' in requests[0].post_data
+    assert 'test-csrf-token' in requests[0].post_data
+    assert requests[0].headers['x-logout-ajax'] == '1'
     assert not errors, errors
     browser.close()
     print('Logout checks passed: icon only, themes, mobile, cancel, Escape, keyboard, links, forms and confirmed CSRF POST.')

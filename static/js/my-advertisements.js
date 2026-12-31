@@ -1,4 +1,4 @@
-(() => {
+function initializeAdvertisementDelete() {
     const dialog = document.querySelector('[data-ad-delete-dialog]');
     if (!dialog) return;
 
@@ -20,11 +20,11 @@
     });
 
     form.addEventListener('submit', event => {
+        event.preventDefault();
         if (!dialog.open || !form.hasAttribute('action') || confirm.disabled) {
-            event.preventDefault();
             return;
         }
-        confirm.disabled = true;
+        window.advertisementActions.submitMutation(form);
     });
 
     dialog.addEventListener('close', () => {
@@ -32,8 +32,11 @@
         title.textContent = '';
         confirm.disabled = false;
     });
-    window.addEventListener('pageshow', () => {
-        if (dialog.open) dialog.close();
-        confirm.disabled = false;
-    });
-})();
+}
+
+initializeAdvertisementDelete();
+document.addEventListener('advertisement-list-updated', initializeAdvertisementDelete);
+window.addEventListener('pageshow', () => {
+    const dialog = document.querySelector('[data-ad-delete-dialog]');
+    if (dialog?.open) dialog.close();
+});

@@ -240,6 +240,16 @@ class AdvertisementCreateTests(TestCase):
         self.assertContains(response, 'حداقل یک تصویر انتخاب کنید.')
         self.assertFalse(Advertisement.objects.exists())
 
+    def test_ajax_creation_returns_validation_errors_and_destination(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, self.data, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()['errors'])
+        self.assertFalse(Advertisement.objects.exists())
+        response = self.post_ad(self.data, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.json(), {'redirect': reverse('core:my_advertisements')})
+        self.assertEqual(Advertisement.objects.filter(owner=self.user).count(), 1)
+
     def test_formatted_price_is_saved_as_integer(self):
         self.client.force_login(self.user)
         for price in ('۱۵٬۰۰۰٬۰۰۰', '15,000,000', '١٥٬٠٠٠٬٠٠٠'):

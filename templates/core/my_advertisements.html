@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}آگهی‌های من | پی‌سی آنلاین{% endblock %}
 {% block content %}
-<section class="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-12">
+<section data-ajax-list class="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-12">
   <a href="{% url 'core:advertisements' %}" class="mb-4 inline-flex sm:mb-6 items-center gap-2 text-sm text-brand-700 dark:text-brand-400"><i data-lucide="arrow-right" class="size-4"></i> همه آگهی‌ها</a>
   <div class="mb-5 flex items-center gap-3 max-sm:rounded-2xl max-sm:border max-sm:border-brand-500/20 max-sm:bg-brand-400/5 max-sm:p-3.5 sm:mb-8">
     <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="folder-open" class="size-6" aria-hidden="true"></i></span>
@@ -40,6 +40,7 @@
       </div>
       <form method="post" data-ad-delete-form class="mt-6 grid grid-cols-2 gap-3">
         {% csrf_token %}
+        <input type="hidden" name="page" value="{{ page.number }}">
         <button type="button" data-ad-delete-cancel autofocus class="btn-secondary">انصراف</button>
         <button type="submit" data-ad-delete-confirm class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:cursor-not-allowed disabled:opacity-60"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i> بله، حذف شود</button>
       </form>

@@ -132,7 +132,15 @@ def advertisement_delete(request, pk):
     ad = get_object_or_404(Advertisement, pk=pk, owner=request.user)
     ad.delete()
     messages.success(request, 'آگهی شما با موفقیت حذف شد.')
-    return redirect('core:my_advertisements')
+    return redirect_list_page(request, 'core:my_advertisements')
+
+
+def redirect_list_page(request, name):
+    url = reverse(name)
+    page = request.POST.get('page', '')
+    if page.isascii() and page.isdigit() and page != '1':
+        url += f'?page={page}'
+    return redirect(url)
 
 
 @require_POST
@@ -155,7 +163,7 @@ def update_favorite(request, pk):
         request.session['favorite_ads'] = sorted(ids)
     messages.success(request, 'آگهی به علاقه‌مندی‌ها اضافه شد.' if action == 'add' else 'آگهی از علاقه‌مندی‌ها حذف شد.')
     if request.POST.get('from') == 'favorites':
-        return redirect('core:favorites')
+        return redirect_list_page(request, 'core:favorites')
     return redirect('core:advertisement_detail', pk=pk)
 
 
@@ -178,6 +186,7 @@ def advertisement_edit(request, pk):
 def advertisement_form(request, ad=None):
     editing = ad is not None
     submitted = request.method == 'POST'
+    wants_json = submitted and request.headers.get('Accept') == 'application/json'
     removed_ids = set(request.POST.get('removed_images', '').split(',')) if submitted else set()
     old_images = list(ad.images.all()) if editing else []
     existing_images = [image for image in old_images if str(image.pk) not in removed_ids]
@@ -244,9 +253,23 @@ def advertisement_form(request, ad=None):
                 specification.save()
         if editing:
             messages.success(request, 'آگهی شما با موفقیت ویرایش شد و در انتظار تأیید مجدد است.')
-            return redirect('core:my_advertisements')
-        messages.success(request, 'آگهی شما با موفقیت ثبت شد. پس از تأیید نمایش داده می‌شود.')
+        else:
+            messages.success(request, 'آگهی شما با موفقیت ثبت شد. پس از تأیید نمایش داده می‌شود.')
+        if wants_json:
+            return JsonResponse({'redirect': reverse('core:my_advertisements')})
         return redirect('core:my_advertisements')
+
+    if wants_json:
+        errors = []
+        error_forms = [form, *specifications.forms]
+        if selected_preset is not None:
+            error_forms.append(selected_preset)
+        for error_form in error_forms:
+            for field, field_errors in error_form.errors.items():
+                label = error_form.fields[field].label if field in error_form.fields else ''
+                errors.extend({'label': label, 'message': str(error)} for error in field_errors)
+        errors.extend({'label': '', 'message': str(error)} for error in specifications.non_form_errors())
+        return JsonResponse({'errors': errors}, status=400)
 
     return render(request, 'core/advertisement_create.html', {
         'editing': editing,

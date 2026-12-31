@@ -41,5 +41,5 @@
       </div>
     </div>
   {% endif %}
-  {% if removable %}<form method="post" action="{% url 'core:update_favorite' ad.pk %}" class="border-t border-slate-200 p-3 dark:border-slate-800">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="from" value="favorites"><button class="btn-secondary w-full" type="submit"><i data-lucide="heart-off" class="size-4"></i> حذف از علاقه‌مندی‌ها</button></form>{% endif %}
+  {% if removable %}<form data-ajax-favorite method="post" action="{% url 'core:update_favorite' ad.pk %}" class="border-t border-slate-200 p-3 dark:border-slate-800">{% csrf_token %}<input type="hidden" name="action" value="remove"><input type="hidden" name="from" value="favorites"><input type="hidden" name="page" value="{{ page.number }}"><button class="btn-secondary w-full" type="submit"><i data-lucide="heart-off" class="size-4"></i> حذف از علاقه‌مندی‌ها</button></form>{% endif %}
 </article>
