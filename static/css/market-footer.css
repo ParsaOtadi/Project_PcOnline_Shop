@@ -26,10 +26,14 @@
 .market-footer__logo { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 15px; background: #32e5d4; color: #10212e; }
 .market-footer__logo svg { width: 27px; height: 27px; }
 .market-footer__brand p { color: var(--footer-muted); font-size: 14px; line-height: 1.95; margin: 16px 0 20px; }
-.market-footer__cta { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: #32e5d4; color: #10212e; font-size: 14px; font-weight: 700; text-decoration: none; }
+.market-footer__cta { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border-radius: 12px; background: #32e5d4; color: #10212e; font-size: 14px; font-weight: 700; text-decoration: none; transition: background-color 180ms ease, box-shadow 180ms ease; }
 .market-footer__cta svg { width: 18px; height: 18px; flex-shrink: 0; }
 .market-footer__cta svg:last-child { margin-inline-start: auto; }
-.market-footer__cta:hover { background: #17c5b7; }
+.market-footer__cta:hover { background: #24d9cb; box-shadow: 0 4px 14px rgba(23, 197, 183, .2); }
+@media (prefers-reduced-motion: no-preference) {
+  .market-footer__cta svg:last-child { transition: transform 180ms ease; }
+  .market-footer__cta:hover svg:last-child { transform: translateX(-3px); }
+}
 .market-footer__nav { min-width: 0; }
 .market-footer__nav h2 { color: var(--footer-text); font-size: 15px; font-weight: 700; margin: 6px 0 12px; padding-block-end: 12px; border-bottom: 1px solid var(--footer-line); }
 .market-footer__nav ul { list-style: none; margin: 0; padding: 0; }
