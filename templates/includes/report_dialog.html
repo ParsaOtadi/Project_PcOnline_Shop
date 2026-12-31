@@ -1,0 +1,33 @@
+<dialog data-report-dialog {% if report_form.errors or request.GET.report == '1' and user.is_authenticated %}data-report-auto-open{% endif %} aria-labelledby="report-title" class="fixed inset-x-0 bottom-0 top-auto m-0 max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-3xl border border-slate-200 bg-white p-5 text-right text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm sm:inset-0 sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-3xl sm:p-6 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+  <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-300 sm:hidden dark:bg-slate-600" aria-hidden="true"></div>
+  <div class="mb-4 flex items-center justify-between">
+    <div class="flex items-center gap-3"><span class="grid size-11 place-items-center rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400"><i data-lucide="flag" class="size-5" aria-hidden="true"></i></span><h2 id="report-title" class="text-lg font-bold">گزارش آگهی</h2></div>
+    <button type="button" data-report-close class="grid size-9 cursor-pointer place-items-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="بستن پنجره گزارش"><i data-lucide="x" class="size-5" aria-hidden="true"></i></button>
+  </div>
+  {% if user.is_authenticated %}
+  <form action="{% url 'core:advertisement_report' ad.pk %}" method="post" data-report-form>
+    {% csrf_token %}
+    <p class="mb-4 text-sm leading-7 text-slate-500 dark:text-slate-400">دلیل گزارش را انتخاب کنید. هویت شما برای فروشنده نمایش داده نمی‌شود.</p>
+    <fieldset class="space-y-2">
+      <legend class="sr-only">دلیل گزارش</legend>
+      {% for value, label in report_form.fields.reason.choices %}
+      <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-sm hover:border-brand-500 has-checked:border-brand-500 has-checked:bg-brand-400/10 dark:border-slate-700">
+        <input type="radio" name="reason" value="{{ value }}" {% if report_form.reason.value == value %}checked{% endif %} required class="size-4 shrink-0 accent-brand-500">{{ label }}
+      </label>
+      {% endfor %}
+      {% for error in report_form.reason.errors %}<p class="text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
+    </fieldset>
+    <label for="report-description" class="mt-4 mb-2 block text-sm font-semibold">توضیحات تکمیلی <span data-report-description-hint class="font-normal text-slate-500">(اختیاری)</span></label>
+    <textarea id="report-description" name="description" rows="3" maxlength="1000" placeholder="جزئیات بیشتری درباره دلیل گزارش بنویسید…" class="w-full rounded-xl border border-slate-200 bg-transparent p-3 text-sm focus:border-brand-500 focus:outline-none dark:border-slate-700">{{ report_form.description.value|default_if_none:'' }}</textarea>
+    {% for error in report_form.description.errors %}<p class="mt-1 text-sm text-rose-600 dark:text-rose-400" role="alert">{{ error }}</p>{% endfor %}
+    <p data-report-error hidden class="mt-2 text-sm text-rose-600 dark:text-rose-400" role="alert"></p>
+    <div class="mt-5 flex gap-3">
+      <button type="button" data-report-close class="btn-secondary flex-1 justify-center">انصراف</button>
+      <button type="submit" class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"><i data-lucide="flag" class="size-4" aria-hidden="true"></i> ارسال گزارش</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="text-sm leading-7 text-slate-600 dark:text-slate-300">برای ثبت گزارش آگهی ابتدا وارد حساب کاربری خود شوید.</p>
+  <div class="mt-5 flex gap-3"><button type="button" data-report-close class="btn-secondary flex-1 justify-center">انصراف</button><a href="{% url 'accounts:login' %}?next={% url 'core:advertisement_detail' ad.pk %}%3Freport%3D1" class="btn-primary flex-1 justify-center">ورود به حساب</a></div>
+  {% endif %}
+</dialog>

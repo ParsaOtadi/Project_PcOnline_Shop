@@ -1,6 +1,17 @@
 from django import forms
 
-from .models import Advertisement, AdvertisementSpecification, Category
+from .models import Advertisement, AdvertisementReport, AdvertisementSpecification, Category
+
+
+class AdvertisementReportForm(forms.Form):
+    reason = forms.ChoiceField(label='دلیل گزارش', choices=AdvertisementReport.Reason.choices)
+    description = forms.CharField(label='توضیحات تکمیلی', required=False, max_length=1000)
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('reason') == AdvertisementReport.Reason.OTHER and not cleaned.get('description'):
+            self.add_error('description', 'لطفاً دلیل گزارش خود را توضیح دهید.')
+        return cleaned
 
 
 class AdvertisementFilterForm(forms.Form):

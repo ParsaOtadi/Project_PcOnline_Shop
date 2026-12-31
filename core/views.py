@@ -4,15 +4,17 @@ from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST, require_http_methods
 
 from .forms import (
+    AdvertisementReportForm,
     AdvertisementCreateForm, AdvertisementFilterForm,
     AdvertisementPresetSpecificationForm, AdvertisementSpecificationFormSet, CATEGORY_SPECIFICATIONS,
 )
-from .models import Advertisement, AdvertisementImage, Category, CATEGORY_ICONS, Favorite
+from .models import Advertisement, AdvertisementImage, AdvertisementReport, Category, CATEGORY_ICONS, Favorite
 
 
 def home(request):
@@ -69,9 +71,46 @@ def favorite_ids(request):
 
 def advertisement_detail(request, pk):
     ad = get_object_or_404(Advertisement.objects.filter(status=Advertisement.Status.APPROVED).prefetch_related('images', 'specifications'), pk=pk)
+    return render_advertisement_detail(request, ad, AdvertisementReportForm())
+
+
+def render_advertisement_detail(request, ad, report_form, status=200):
+    has_report = request.user.is_authenticated and ad.reports.filter(reporter=request.user, status=AdvertisementReport.Status.PENDING).exists()
     return render(request, 'core/advertisement_detail.html', {
         'ad': ad, 'is_favorite': ad.pk in favorite_ids(request),
-    })
+        'report_form': report_form, 'has_report': has_report,
+    }, status=status)
+
+
+@require_POST
+def advertisement_report(request, pk):
+    ad = get_object_or_404(Advertisement, pk=pk, status=Advertisement.Status.APPROVED)
+    detail_url = reverse('core:advertisement_detail', args=[pk])
+    wants_json = request.headers.get('Accept') == 'application/json'
+    if not request.user.is_authenticated:
+        if wants_json:
+            return JsonResponse({'message': 'برای ثبت گزارش دوباره وارد حساب کاربری خود شوید.'}, status=401)
+        messages.warning(request, 'برای ثبت گزارش وارد حساب کاربری خود شوید.')
+        return redirect_to_login(detail_url + '?report=1')
+    if ad.owner_id == request.user.pk:
+        if wants_json:
+            return JsonResponse({'message': 'امکان گزارش آگهی خودتان وجود ندارد.'}, status=403)
+        messages.error(request, 'امکان گزارش آگهی خودتان وجود ندارد.')
+        return redirect(detail_url)
+    form = AdvertisementReportForm(request.POST)
+    if not form.is_valid():
+        if wants_json:
+            return JsonResponse({'message': ' '.join(error for errors in form.errors.values() for error in errors)}, status=400)
+        return render_advertisement_detail(request, ad, form, status=400)
+    _, created = AdvertisementReport.objects.get_or_create(
+        advertisement=ad, reporter=request.user, status=AdvertisementReport.Status.PENDING,
+        defaults=form.cleaned_data,
+    )
+    message = 'گزارش شما با موفقیت ثبت شد.' if created else 'گزارش شما قبلاً ثبت شده و در انتظار بررسی است.'
+    if wants_json:
+        return JsonResponse({'message': message, 'created': created}, status=201 if created else 200)
+    messages.add_message(request, messages.SUCCESS if created else messages.INFO, message)
+    return redirect(detail_url)
 
 
 def favorites(request):

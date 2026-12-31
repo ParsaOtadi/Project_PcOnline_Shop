@@ -122,3 +122,35 @@ class Favorite(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['user', 'advertisement'], name='unique_user_favorite')]
+
+
+class AdvertisementReport(models.Model):
+    class Reason(models.TextChoices):
+        FRAUD = 'fraud', 'آگهی جعلی یا مشکوک به کلاهبرداری'
+        PRICE = 'price', 'قیمت غیرواقعی'
+        SPECIFICATIONS = 'specifications', 'مشخصات نادرست محصول'
+        IMAGES = 'images', 'تصاویر نامرتبط یا گمراه‌کننده'
+        DUPLICATE = 'duplicate', 'آگهی تکراری'
+        PROHIBITED = 'prohibited', 'کالای غیرمجاز'
+        OTHER = 'other', 'سایر موارد'
+
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'در انتظار بررسی'
+        DISMISSED = 'dismissed', 'رد شده'
+        CONFIRMED = 'confirmed', 'تخلف تأیید شده'
+
+    advertisement = models.ForeignKey(Advertisement, on_delete=models.CASCADE, related_name='reports', verbose_name='آگهی')
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='advertisement_reports', verbose_name='گزارش‌دهنده')
+    reason = models.CharField('دلیل گزارش', max_length=20, choices=Reason.choices)
+    description = models.TextField('توضیحات', max_length=1000, blank=True)
+    status = models.CharField('وضعیت گزارش', max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    created_at = models.DateTimeField('زمان ثبت', auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']
+        verbose_name = 'گزارش آگهی'
+        verbose_name_plural = 'گزارش‌های آگهی'
+        constraints = [models.UniqueConstraint(fields=['advertisement', 'reporter'], condition=models.Q(status='pending'), name='unique_pending_ad_report')]
+
+    def __str__(self):
+        return f'{self.advertisement} - {self.get_reason_display()}'

@@ -9,7 +9,83 @@ from PIL import Image
 from django.urls import reverse
 
 from accounts.models import User
-from .models import Advertisement, AdvertisementImage, AdvertisementSpecification, Favorite
+from .models import Advertisement, AdvertisementImage, AdvertisementReport, AdvertisementSpecification, Favorite
+
+
+class AdvertisementReportTests(TestCase):
+    fixtures = ['sample_ads']
+
+    def setUp(self):
+        self.user = User.objects.create_user(phone='09121112233', password='testPassword123!')
+        self.ad = Advertisement.objects.get(pk=1)
+        self.url = reverse('core:advertisement_report', args=[self.ad.pk])
+        self.detail = reverse('core:advertisement_detail', args=[self.ad.pk])
+
+    def test_guest_cannot_report_and_reporting_requires_post(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        response = self.client.post(self.url, {'reason': 'fraud'})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('accounts:login'), response.url)
+        self.assertFalse(AdvertisementReport.objects.exists())
+
+    def test_validation_and_one_pending_report_per_user(self):
+        self.client.force_login(self.user)
+        response = self.client.post(self.url, {'reason': 'other', 'description': '  '})
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, 'data-report-auto-open', status_code=400)
+        self.assertEqual(self.client.post(self.url, {'reason': 'invalid'}).status_code, 400)
+        self.assertFalse(AdvertisementReport.objects.exists())
+        self.assertRedirects(self.client.post(self.url, {'reason': 'other', 'description': 'جزئیات تخلف'}), self.detail)
+        self.client.post(self.url, {'reason': 'fraud'})
+        report = AdvertisementReport.objects.get()
+        self.assertEqual(report.reporter, self.user)
+        self.assertEqual(report.reason, 'other')
+        self.assertTrue(self.client.get(self.detail).context['has_report'])
+        report.status = AdvertisementReport.Status.DISMISSED
+        report.save(update_fields=['status'])
+        self.client.post(self.url, {'reason': 'fraud'})
+        self.assertEqual(AdvertisementReport.objects.count(), 2)
+
+    def test_json_report_submission_does_not_redirect(self):
+        self.client.force_login(self.user)
+        headers = {'HTTP_ACCEPT': 'application/json'}
+        invalid = self.client.post(self.url, {'reason': 'other'}, **headers)
+        self.assertEqual(invalid.status_code, 400)
+        self.assertTrue(invalid.json()['message'])
+        response = self.client.post(self.url, {'reason': 'fraud'}, **headers)
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(response.json()['created'])
+        response = self.client.post(self.url, {'reason': 'fraud'}, **headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()['created'])
+        self.assertEqual(AdvertisementReport.objects.count(), 1)
+
+    def test_owner_and_unapproved_ad_cannot_be_reported(self):
+        self.client.force_login(self.user)
+        self.ad.owner = self.user
+        self.ad.save(update_fields=['owner'])
+        self.assertRedirects(self.client.post(self.url, {'reason': 'fraud'}), self.detail)
+        self.ad.status = Advertisement.Status.PENDING
+        self.ad.save(update_fields=['status'])
+        self.assertEqual(self.client.post(self.url, {'reason': 'fraud'}).status_code, 404)
+        self.assertFalse(AdvertisementReport.objects.exists())
+
+    def test_admin_can_review_reports_with_distinct_reporter_count(self):
+        admin = User.objects.create_superuser(phone='09121112244', password='testPassword123!')
+        report = AdvertisementReport.objects.create(advertisement=self.ad, reporter=self.user, reason='fraud')
+        AdvertisementReport.objects.create(advertisement=self.ad, reporter=admin, reason='price')
+        self.client.force_login(admin)
+        url = reverse('admin:core_advertisementreport_changelist')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['cl'].result_list[0].reporter_count, 2)
+        self.assertContains(response, reverse('admin:core_advertisement_change', args=[self.ad.pk]))
+        response = self.client.post(url, {'action': 'confirm_reports', '_selected_action': [report.pk]})
+        self.assertEqual(response.status_code, 302)
+        report.refresh_from_db()
+        self.ad.refresh_from_db()
+        self.assertEqual(report.status, AdvertisementReport.Status.CONFIRMED)
+        self.assertEqual(self.ad.status, Advertisement.Status.APPROVED)
 
 
 class AdvertisementTests(TestCase):
