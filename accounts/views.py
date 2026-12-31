@@ -45,6 +45,10 @@ def finish_login(request, user):
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('core:home')
+    if request.method == 'GET' and ('start' in request.GET or 'next' in request.GET):
+        request.session.pop('otp', None)
+        request.session.pop('signup', None)
+        request.session.pop('auth_next', None)
     if request.method == 'GET' and 'next' in request.GET:
         next_url = request.GET['next']
         request.session['auth_next'] = next_url if url_has_allowed_host_and_scheme(
@@ -52,6 +56,9 @@ def login_view(request):
     otp = request.session.get('otp')
     signup = request.session.get('signup')
     now = timezone.now().timestamp()
+    if request.method == 'GET' and otp and otp['expires'] <= now:
+        request.session.pop('otp', None)
+        otp = None
     if signup and signup['expires'] <= now:
         request.session.pop('signup', None)
         signup = None
@@ -89,6 +96,7 @@ def login_view(request):
                     verify_code(otp['phone'], otp['token'], form.cleaned_data['code'])
                 except OTPError as exc:
                     messages.error(request, str(exc))
+                    form = CodeForm()
                 else:
                     user = User.objects.filter(phone=otp['phone']).first()
                     if user:

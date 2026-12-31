@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static l10n %}
 {% block title %}ورود و ثبت‌نام | پی‌سی آنلاین{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/otp.css' %}?v=1">{% endblock %}
 {% block content %}
 <section class="relative isolate flex min-h-[calc(100vh-9rem)] items-center justify-center overflow-hidden px-4 py-12">
   <div class="absolute top-10 -z-10 h-80 w-80 rounded-full bg-brand-400/10 blur-[100px]"></div>
@@ -9,10 +10,29 @@
     <div class="mb-6 grid size-14 place-items-center rounded-2xl bg-brand-400/10 text-brand-700 dark:text-brand-400"><i data-lucide="{% if signup %}user-round{% elif otp %}shield-check{% else %}smartphone{% endif %}" class="size-7"></i></div>
     <h1 class="text-2xl font-bold">{% if signup %}تکمیل ثبت‌نام{% elif otp %}تأیید شماره موبایل{% else %}ورود یا ثبت‌نام{% endif %}</h1>
     <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-400">{% if signup %}برای ساخت حساب، نام و نام خانوادگی خود را وارد کنید.{% elif otp %}کد پنج‌رقمی ارسال‌شده به شماره <bdi dir="ltr" class="font-semibold">{{ otp.phone }}</bdi> را وارد کنید.{% else %}شماره موبایل خود را وارد کنید تا کد تأیید برای شما ارسال شود.{% endif %}</p>
+    {% if signup %}
+    <div class="mt-4 flex items-center gap-3 rounded-xl border border-brand-500/25 bg-brand-400/5 p-3 text-xs leading-6 text-slate-700 dark:text-slate-300">
+      <i data-lucide="info" class="size-5 shrink-0 text-brand-700 dark:text-brand-400" aria-hidden="true"></i>
+      <p>مقادیر واردشده به‌عنوان نام آگهی‌دهنده نمایش داده می‌شوند.</p>
+    </div>
+    {% endif %}
     <form method="post" class="mt-7 space-y-5">
       {% csrf_token %}
       <input type="hidden" name="action" value="{% if signup %}signup{% elif otp %}verify{% else %}request{% endif %}">
+      {% if otp and not signup %}
+      <div class="space-y-2">
+        <label for="{{ form.code.id_for_label }}" class="block text-sm font-semibold">{{ form.code.label }}</label>
+        <div class="otp-entry" dir="ltr" data-otp-entry>
+          {{ form.code }}
+          <div class="otp-cells" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        {% for error in form.code.errors %}<p class="text-sm text-red-600 dark:text-red-400" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+      {% else %}
       {% include 'includes/form_fields.html' %}
+      {% endif %}
       <button type="submit" class="btn-primary w-full">{% if signup %}ساخت حساب{% elif otp %}تأیید و ادامه{% else %}دریافت کد تأیید{% endif %}<i data-lucide="arrow-left" class="size-5"></i></button>
     </form>
     {% if otp %}
@@ -25,4 +45,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/otp.js' %}"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/otp.js' %}?v=3"></script>{% endblock %}

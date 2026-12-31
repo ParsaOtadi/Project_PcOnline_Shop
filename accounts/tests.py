@@ -28,6 +28,63 @@ class AuthenticationTests(TestCase):
     def expire(self):
         OTPChallenge.objects.filter(phone=PHONE).update(expires_at=timezone.now() - timedelta(seconds=1))
 
+    def test_initial_visit_shows_phone_form(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'name="phone"')
+        self.assertNotContains(response, 'name="code"')
+        self.sender.assert_not_called()
+
+    def test_requested_code_survives_redirect_and_refresh(self):
+        self.request_otp()
+        for _ in range(2):
+            response = self.client.get(self.url)
+            self.assertContains(response, 'name="code"')
+            self.assertNotContains(response, 'name="phone"')
+        self.sender.assert_called_once_with(PHONE, CODE)
+
+    def test_new_login_starts_with_phone_form(self):
+        self.request_otp()
+        session = self.client.session
+        session['auth_next'] = '/?old=1'
+        session.save()
+        response = self.client.get(self.url, {'start': '1'})
+        self.assertContains(response, 'name="phone"')
+        self.assertNotContains(response, 'name="code"')
+        self.assertNotIn('otp', self.client.session)
+        self.assertNotIn('auth_next', self.client.session)
+        self.sender.assert_called_once_with(PHONE, CODE)
+
+    def test_new_login_clears_unfinished_signup(self):
+        self.request_otp()
+        self.verify()
+        response = self.client.get(self.url, {'start': '1'})
+        self.assertContains(response, 'name="phone"')
+        self.assertNotIn('signup', self.client.session)
+        self.assertFalse(User.objects.exists())
+
+    def test_new_protected_destination_restarts_phone_step(self):
+        self.request_otp()
+        response = self.client.get(self.url, {'next': '/?new=1'})
+        self.assertContains(response, 'name="phone"')
+        self.assertNotIn('otp', self.client.session)
+        self.assertEqual(self.client.session['auth_next'], '/?new=1')
+
+    def test_expired_session_returns_to_phone_form(self):
+        self.request_otp()
+        session = self.client.session
+        session['otp'] = {**session['otp'], 'expires': timezone.now().timestamp() - 1}
+        session.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, 'name="phone"')
+        self.assertNotContains(response, 'name="code"')
+        self.assertNotIn('otp', self.client.session)
+
+    def test_change_phone_returns_to_phone_form(self):
+        self.request_otp()
+        response = self.client.post(self.url, {'action': 'change'}, follow=True)
+        self.assertContains(response, 'name="phone"')
+        self.assertNotIn('otp', self.client.session)
+
     def test_registration(self):
         self.assertRedirects(self.request_otp(), self.url)
         self.sender.assert_called_once_with(PHONE, CODE)

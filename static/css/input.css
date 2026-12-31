@@ -258,3 +258,43 @@
   .custom-specification-added { animation: none; }
   [data-ad-form] :is(.btn-primary, .btn-secondary, .specification-remove, .btn-primary svg, .btn-secondary svg, .specification-remove svg) { transition: none; transform: none !important; }
 }
+
+@layer components {
+  .hero-login {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 56px;
+    gap: 12px;
+    border: 1px solid rgb(255 255 255 / 30%);
+    background: linear-gradient(115deg, #17c5b7, #67f5df);
+    box-shadow: 0 8px 28px -10px rgb(23 197 183 / 60%);
+    transition: translate .25s ease, box-shadow .25s ease;
+  }
+  .hero-login::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 25%, rgb(255 255 255 / 45%) 50%, transparent 75%);
+    transform: translateX(150%);
+    animation: hero-login-shine 6s ease-in-out 1s infinite;
+  }
+  .hero-login-arrow { transition: transform .25s ease; }
+  .hero-login:focus-visible .hero-login-arrow { transform: translateX(-4px); }
+  .hero-login:focus-visible { translate: 0 -3px; box-shadow: 0 12px 32px -8px rgb(23 197 183 / 75%); }
+  @media (hover: hover) and (pointer: fine) {
+    .hero-login:hover { translate: 0 -3px; box-shadow: 0 12px 32px -8px rgb(23 197 183 / 75%); }
+    .hero-login:hover .hero-login-arrow { transform: translateX(-4px); }
+  }
+  .hero-login:active { translate: 0 0; }
+}
+@keyframes hero-login-shine {
+  0%, 70% { transform: translateX(150%); }
+  100% { transform: translateX(-150%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-login, .hero-login-arrow { transition: none; transform: none !important; translate: none !important; }
+  .hero-login::after { animation: none; display: none; }
+}

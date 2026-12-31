@@ -23,7 +23,7 @@
                 <button type="submit"><i data-lucide="log-out" aria-hidden="true"></i> خروج</button>
               </form>
             {% else %}
-              <a href="{% url 'accounts:login' %}"><i data-lucide="log-in" aria-hidden="true"></i> ورود</a>
+              <a href="{% url 'accounts:login' %}?start=1"><i data-lucide="log-in" aria-hidden="true"></i> ورود</a>
             {% endif %}
           </li>
         </ul>
