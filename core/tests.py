@@ -1,16 +1,217 @@
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.forms import modelform_factory
+from django.test import SimpleTestCase, TestCase, override_settings
 from PIL import Image
 from django.urls import reverse
 
 from accounts.models import User
 from .models import Advertisement, AdvertisementImage, AdvertisementReport, AdvertisementSpecification, Favorite
 from .provinces import PROVINCE_CHOICES
+from .forms import MultipleImageField
+from .validators import validate_advertisement_image
+
+
+def image_upload(size=(20, 20), name='photo.png', format='PNG'):
+    output = BytesIO()
+    Image.new('RGB', size, 'red').save(output, format)
+    return SimpleUploadedFile(name, output.getvalue(), content_type=f'image/{format.lower()}')
+
+
+class AdvertisementImageCleanupTests(TestCase):
+    def setUp(self):
+        media = TemporaryDirectory()
+        self.addCleanup(media.cleanup)
+        self.media = Path(media.name)
+        settings = override_settings(MEDIA_ROOT=media.name)
+        settings.enable()
+        self.addCleanup(settings.disable)
+        self.ad = Advertisement.objects.create(
+            title='Test', category='gpu', condition='used', price=100, city='تهران', description='Test',
+        )
+
+    def photo(self):
+        return AdvertisementImage.objects.create(advertisement=self.ad, image=image_upload())
+
+    def test_image_file_is_deleted_only_after_commit(self):
+        photo = self.photo()
+        path = Path(photo.image.path)
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            photo.delete()
+            self.assertTrue(path.exists())
+        self.assertEqual(len(callbacks), 1)
+        self.assertFalse(path.exists())
+
+    def test_bulk_ad_deletion_cleans_all_cascaded_images(self):
+        paths = [Path(self.photo().image.path) for _ in range(2)]
+        with self.captureOnCommitCallbacks(execute=True):
+            Advertisement.objects.filter(pk=self.ad.pk).delete()
+            self.assertTrue(all(path.exists() for path in paths))
+        self.assertFalse(any(path.exists() for path in paths))
+
+    def test_rollback_preserves_image_row_and_file(self):
+        photo = self.photo()
+        pk, path = photo.pk, Path(photo.image.path)
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            with self.assertRaises(RuntimeError):
+                with transaction.atomic():
+                    photo.delete()
+                    raise RuntimeError('abort transaction')
+        self.assertEqual(callbacks, [])
+        self.assertTrue(AdvertisementImage.objects.filter(pk=pk).exists())
+        self.assertTrue(path.exists())
+
+    def test_shared_file_survives_until_last_reference_is_deleted(self):
+        photo = self.photo()
+        path = Path(photo.image.path)
+        other = AdvertisementImage.objects.create(advertisement=self.ad, image=photo.image.name)
+        with self.captureOnCommitCallbacks(execute=True):
+            photo.delete()
+        self.assertTrue(path.exists())
+        with self.captureOnCommitCallbacks(execute=True):
+            other.delete()
+        self.assertFalse(path.exists())
+
+    def test_reference_added_before_commit_prevents_deletion(self):
+        photo = self.photo()
+        path, name = Path(photo.image.path), photo.image.name
+        with self.captureOnCommitCallbacks(execute=True):
+            photo.delete()
+            AdvertisementImage.objects.create(advertisement=self.ad, image=name)
+        self.assertTrue(path.exists())
+
+    def test_unsafe_and_unmanaged_paths_never_reach_storage_delete(self):
+        names = ('../outside.png', 'ads/../../outside.png', '/ads/photo.png',
+                 'ads\\..\\outside.png', 'C:/ads/photo.png', 'ads/../photo.png',
+                 'other/photo.png', 'ads', '.', 'ads//photo.png', 'ads/./photo.png')
+        storage = AdvertisementImage._meta.get_field('image').storage
+        with patch.object(storage, 'delete') as delete:
+            with self.captureOnCommitCallbacks(execute=True):
+                for name in names:
+                    AdvertisementImage.objects.create(advertisement=self.ad, image=name).delete()
+        delete.assert_not_called()
+
+    def test_symlink_cannot_delete_file_outside_media_root(self):
+        with TemporaryDirectory() as outside:
+            target = Path(outside) / 'keep.png'
+            target.write_bytes(b'keep')
+            (self.media / 'ads').mkdir()
+            try:
+                (self.media / 'ads' / 'linked').symlink_to(outside, target_is_directory=True)
+            except OSError:
+                self.skipTest('Directory symlinks are unavailable on this system.')
+            photo = AdvertisementImage.objects.create(advertisement=self.ad, image='ads/linked/keep.png')
+            with self.captureOnCommitCallbacks(execute=True):
+                photo.delete()
+            self.assertTrue(target.exists())
+
+    def test_storage_path_resolving_outside_media_root_is_rejected(self):
+        with TemporaryDirectory() as outside:
+            target = Path(outside) / 'keep.png'
+            target.write_bytes(b'keep')
+            photo = AdvertisementImage.objects.create(advertisement=self.ad, image='ads/keep.png')
+            storage = photo.image.storage
+            with patch.object(storage, 'path', return_value=str(target)):
+                with patch.object(storage, 'delete') as delete:
+                    with self.captureOnCommitCallbacks(execute=True):
+                        photo.delete()
+            delete.assert_not_called()
+            self.assertTrue(target.exists())
+
+    def test_missing_file_does_not_break_deletion(self):
+        photo = AdvertisementImage.objects.create(advertisement=self.ad, image='ads/missing.png')
+        with self.captureOnCommitCallbacks(execute=True):
+            photo.delete()
+        self.assertFalse(AdvertisementImage.objects.exists())
+
+    def test_storage_failure_is_logged_and_other_cleanup_still_runs(self):
+        photos = [self.photo(), self.photo()]
+        storage = photos[0].image.storage
+        delete = storage.delete
+
+        def fail_first(name):
+            if name == photos[0].image.name:
+                raise OSError('storage unavailable')
+            delete(name)
+
+        with patch.object(storage, 'delete', side_effect=fail_first):
+            with self.assertLogs('django.test', level='ERROR'):
+                with self.captureOnCommitCallbacks(execute=True):
+                    for photo in photos:
+                        photo.delete()
+        self.assertFalse(AdvertisementImage.objects.exists())
+        self.assertTrue(Path(photos[0].image.path).exists())
+        self.assertFalse(Path(photos[1].image.path).exists())
+
+
+@override_settings(AD_IMAGE_MAX_WIDTH=100, AD_IMAGE_MAX_HEIGHT=80, AD_IMAGE_MAX_PIXELS=6000)
+class AdvertisementImageValidationTests(SimpleTestCase):
+    def test_width_height_and_total_pixels_are_limited(self):
+        for size in ((101, 20), (20, 81), (100, 61)):
+            with self.subTest(size=size):
+                with self.assertRaises(ValidationError) as error:
+                    MultipleImageField().clean([image_upload(size)])
+                self.assertEqual(error.exception.code, 'image_dimensions')
+
+    def test_boundary_images_and_supported_formats_are_accepted(self):
+        for size in ((100, 60), (75, 80)):
+            for format in ('JPEG', 'PNG', 'WEBP'):
+                with self.subTest(size=size, format=format):
+                    file = image_upload(size, format=format)
+                    self.assertEqual(MultipleImageField().clean([file]), [file])
+                    self.assertEqual(file.tell(), 0)
+
+    def test_small_file_with_excessive_dimensions_is_rejected(self):
+        file = image_upload((6001, 1))
+        self.assertLess(file.size, 5 * 1024 * 1024)
+        with self.assertRaises(ValidationError) as error:
+            MultipleImageField().clean([file])
+        self.assertEqual(error.exception.code, 'image_dimensions')
+
+    def test_corrupt_and_unsupported_images_are_rejected(self):
+        for file in (SimpleUploadedFile('bad.png', b'not an image'), image_upload(format='GIF')):
+            with self.assertRaises(ValidationError):
+                MultipleImageField().clean([file])
+
+    def test_pillow_bomb_warning_and_error_are_validation_errors(self):
+        import warnings
+
+        def warn(*args, **kwargs):
+            warnings.warn('oversized', Image.DecompressionBombWarning)
+
+        for effect in (warn, Image.DecompressionBombError('oversized')):
+            with patch('core.validators.Image.open', side_effect=effect):
+                with self.assertRaises(ValidationError) as error:
+                    validate_advertisement_image(image_upload())
+                self.assertEqual(error.exception.code, 'image_dimensions')
+
+    def test_animated_image_is_rejected(self):
+        output = BytesIO()
+        Image.new('RGB', (20, 20), 'red').save(
+            output, 'WEBP', save_all=True, append_images=[Image.new('RGB', (20, 20), 'blue')], duration=100,
+        )
+        with self.assertRaises(ValidationError) as error:
+            MultipleImageField().clean([SimpleUploadedFile('animated.webp', output.getvalue())])
+        self.assertEqual(error.exception.code, 'animated_image')
+
+    def test_admin_model_form_uses_same_dimension_validator(self):
+        form_class = modelform_factory(AdvertisementImage, fields=['image'])
+        form = form_class(files={'image': image_upload((101, 20))})
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form.errors.as_data()['image'][0].code, 'image_dimensions')
+
+    def test_validation_restores_original_file_position(self):
+        file = image_upload()
+        file.seek(4)
+        validate_advertisement_image(file)
+        self.assertEqual(file.tell(), 4)
 
 
 class AdvertisementReportTests(TestCase):
@@ -515,6 +716,47 @@ class AdvertisementCreateTests(TestCase):
         ad.refresh_from_db()
         self.assertEqual(ad.status, Advertisement.Status.PENDING)
 
+    def test_edit_removes_only_selected_image_after_commit(self):
+        self.client.force_login(self.user)
+        self.post_ad({**self.data, 'images': [image_upload(name='first.png'), image_upload(name='second.png')]})
+        ad = Advertisement.objects.get()
+        first, second = list(ad.images.all())
+        first_path, second_path = Path(first.image.path), Path(second.image.path)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse('core:advertisement_edit', args=[ad.pk]), {
+                **self.data, 'removed_images': str(first.pk),
+            })
+            self.assertRedirects(response, reverse('core:my_advertisements'))
+            self.assertTrue(first_path.exists())
+        self.assertFalse(first_path.exists())
+        self.assertTrue(second_path.exists())
+        self.assertEqual(list(ad.images.values_list('pk', flat=True)), [second.pk])
+
+    def test_failed_edit_keeps_removed_image_file_and_record(self):
+        self.client.force_login(self.user)
+        self.post_ad({**self.data, 'images': [image_upload(name='first.png'), image_upload(name='second.png')]})
+        ad = Advertisement.objects.get()
+        first = ad.images.first()
+        path = Path(first.image.path)
+        with self.captureOnCommitCallbacks(execute=True) as callbacks:
+            with patch('core.models.AdvertisementSpecification.save', side_effect=RuntimeError('abort edit')):
+                with self.assertRaises(RuntimeError):
+                    self.client.post(reverse('core:advertisement_edit', args=[ad.pk]), {
+                        **self.data, 'removed_images': str(first.pk),
+                    })
+        self.assertEqual(callbacks, [])
+        self.assertTrue(path.exists())
+        self.assertTrue(ad.images.filter(pk=first.pk).exists())
+
+    @override_settings(AD_IMAGE_MAX_WIDTH=100)
+    def test_oversized_image_returns_json_validation_error_without_saving(self):
+        self.client.force_login(self.user)
+        response = self.post_ad({**self.data, 'images': image_upload((101, 20))}, HTTP_ACCEPT='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(response.json()['errors'])
+        self.assertFalse(Advertisement.objects.exists())
+        self.assertFalse(AdvertisementImage.objects.exists())
+
     def test_delete_requires_owner_post_and_removes_related_records(self):
         self.client.force_login(self.user)
         self.post_ad(self.data)
@@ -538,7 +780,11 @@ class AdvertisementCreateTests(TestCase):
         self.assertRedirects(self.client.post(url), f"{reverse('accounts:login')}?next={url}")
 
         self.client.force_login(self.user)
-        self.assertRedirects(self.client.post(url), my_ads)
+        image_paths = [Path(photo.image.path) for photo in ad.images.all()]
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(url), my_ads)
+            self.assertTrue(all(path.exists() for path in image_paths))
+        self.assertFalse(any(path.exists() for path in image_paths))
         self.assertFalse(Advertisement.objects.filter(pk=ad.pk).exists())
         self.assertFalse(AdvertisementImage.objects.filter(advertisement_id=ad.pk).exists())
         self.assertFalse(AdvertisementSpecification.objects.filter(advertisement_id=ad.pk).exists())

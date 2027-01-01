@@ -5,6 +5,7 @@ from django.conf import settings
 from django.utils import timezone
 
 from .provinces import PROVINCE_CHOICES
+from .validators import validate_advertisement_image
 
 
 class Category(models.TextChoices):
@@ -95,7 +96,7 @@ class Advertisement(models.Model):
 
 class AdvertisementImage(models.Model):
     advertisement = models.ForeignKey(Advertisement, on_delete=models.CASCADE, related_name='images')
-    image = models.ImageField('تصویر', upload_to='ads/%Y/%m/')
+    image = models.ImageField('تصویر', upload_to='ads/%Y/%m/', validators=[validate_advertisement_image])
     position = models.PositiveSmallIntegerField('ترتیب', default=0)
     source_url = models.URLField('منبع تصویر', blank=True)
     credit = models.CharField('اعتبار تصویر', max_length=255, blank=True)

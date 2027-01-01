@@ -1,7 +1,9 @@
 from django import forms
+from django.conf import settings
 
 from .models import Advertisement, AdvertisementReport, AdvertisementSpecification, Category
 from .provinces import CITY_PROVINCES, PROVINCE_CHOICES
+from .validators import validate_advertisement_image
 
 
 class AdvertisementReportForm(forms.Form):
@@ -64,8 +66,8 @@ class MultipleImageField(forms.ImageField):
             raise forms.ValidationError('حداکثر ۶ تصویر انتخاب کنید.')
         images = []
         for file in files:
-            if file.size > 5 * 1024 * 1024:
-                raise forms.ValidationError('حجم هر تصویر باید حداکثر ۵ مگابایت باشد.')
+            # Inspect dimensions before Django verifies the uploaded image.
+            validate_advertisement_image(file)
             image = super().clean(file, initial)
             if image.image.format not in ('JPEG', 'PNG', 'WEBP'):
                 raise forms.ValidationError('تصاویر باید با فرمت JPG، PNG یا WEBP باشند.')
@@ -109,6 +111,10 @@ class AdvertisementCreateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['images'].help_text = (
+            f'حداکثر عرض {settings.AD_IMAGE_MAX_WIDTH} و ارتفاع {settings.AD_IMAGE_MAX_HEIGHT} پیکسل؛ '
+            f'حداکثر {settings.AD_IMAGE_MAX_PIXELS:,} پیکسل در مجموع. تصاویر متحرک مجاز نیستند.'
+        )
         for field in ('category', 'condition', 'province'):
             self.fields[field].choices = [('', 'انتخاب کنید'), *self.fields[field].choices[1:]]
 
