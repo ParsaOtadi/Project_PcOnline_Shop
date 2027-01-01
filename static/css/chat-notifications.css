@@ -1,0 +1,32 @@
+.chat-nav-link {
+    position: relative;
+}
+.chat-nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #e34860;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+.chat-nav-badge[hidden] {
+    display: none;
+}
+.chat-nav-link .chat-nav-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    border: 2px solid #101b2b;
+}
+.mobile-menu-item .chat-nav-badge {
+    margin-inline-start: auto;
+}
+.inbox-panel[aria-busy="true"] .inbox-tabs {
+    opacity: .65;
+}

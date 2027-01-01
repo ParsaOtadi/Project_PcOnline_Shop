@@ -7,10 +7,12 @@ environ.Env.read_env(BASE_DIR / '.env')
 DEBUG = env('DEBUG')
 SECRET_KEY = env('SECRET_KEY')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
+CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',
     'django.contrib.sessions', 'django.contrib.messages', 'django.contrib.staticfiles',
-    'accounts', 'core',
+    'accounts', 'core', 'chat',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

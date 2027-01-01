@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}گفتگوهای من{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}?v=2">{% endblock %}
+{% block content %}
+<section class="chat-page inbox-page">
+  <div class="inbox-heading"><div><p class="inbox-eyebrow">پیام‌های شما</p><h1>گفتگوهای من</h1></div><span class="inbox-heading-icon"><i data-lucide="messages-square"></i></span></div>
+  <div class="inbox-panel">
+    <form method="get" class="inbox-search" role="search"><i data-lucide="search"></i><label class="chat-sr-only" for="chat-search">جستجو در گفتگوها</label><input id="chat-search" name="q" value="{{ query }}" placeholder="جستجو در نام افراد یا عنوان آگهی…" type="search"><button type="submit">جستجو</button></form>
+    <nav class="inbox-tabs" aria-label="فیلتر گفتگوها"><a href="?q={{ query|urlencode }}" {% if not unread_only %}aria-current="page"{% endif %}>همهٔ گفتگوها</a><a href="?unread=1&q={{ query|urlencode }}" {% if unread_only %}aria-current="page"{% endif %}>خوانده‌نشده‌ها</a></nav>
+    <div class="inbox-list">
+    {% for room in rooms %}
+      <a class="conversation-row {% if room.new_count %}conversation-unread{% endif %}" href="{% url 'chat:room' room.pk %}">
+        <span class="conversation-avatar">{% if user == room.buyer %}{{ room.ad.owner.get_full_name|default:'فروشنده'|first }}{% else %}{{ room.buyer.get_full_name|default:'خریدار'|first }}{% endif %}</span>
+        <div class="conversation-main">
+          <div class="conversation-title"><strong>{% if user == room.buyer %}{{ room.ad.owner.get_full_name|default:'فروشنده' }}{% else %}{{ room.buyer.get_full_name|default:'خریدار' }}{% endif %}</strong><time>{{ room.last_time|date:"m/d · H:i" }}</time></div>
+          <p class="conversation-ad">{{ room.ad.title }}</p>
+          <div class="conversation-preview"><p dir="auto">{% if room.last_sender == user.pk %}شما · {% endif %}{{ room.last_body|default:'گفتگو را شروع کنید' }}</p>{% if room.new_count %}<span class="conversation-badge" aria-label="{{ room.new_count }} پیام خوانده‌نشده">{{ room.new_count }}</span>{% endif %}</div>
+        </div><i class="conversation-arrow" data-lucide="chevron-left"></i>
+      </a>
+    {% empty %}
+      <div class="inbox-empty"><span><i data-lucide="message-circle"></i></span><h2>{% if query %}گفتگویی پیدا نشد{% elif unread_only %}همهٔ پیام‌ها رو خوندی{% else %}جای گفتگوی اولت خالیه{% endif %}</h2><p>{% if query %}با نام دیگری یا عنوان آگهی جستجو کن.{% elif unread_only %}گفتگوهای قبلی در بخش همهٔ گفتگوها هستن.{% else %}آگهی موردنظرت رو پیدا کن و به فروشنده پیام بده.{% endif %}</p><a class="btn-primary" {% if query or unread_only %}data-inbox-navigation{% endif %} href="{% if query or unread_only %}{% url 'chat:inbox' %}{% else %}{% url 'core:advertisements' %}{% endif %}">{% if query or unread_only %}همهٔ گفتگوها{% else %}دیدن آگهی‌ها{% endif %}<i data-lucide="arrow-left"></i></a></div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}<script defer src="{% static 'js/chat-inbox.js' %}?v=2"></script>{% endblock %}

@@ -90,10 +90,12 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 ```powershell
 .venv\Scripts\python.exe manage.py migrate
-.venv\Scripts\python.exe manage.py runserver
+.venv\Scripts\python.exe scripts\serve.py
 ```
 
 <div dir="rtl">
+
+این دستور ابتدا آزاد بودن پورت ۸۰۰۰ را بررسی می‌کند. همین ترمینال، سایت و چت زنده را با Daphne اجرا می‌کند و کد ورود محلی را نمایش می‌دهد. لایهٔ پیام‌رسانی در حافظه برای اجرای تک‌پردازشی تنظیم شده است.
 
 پس از اجرای سرور، [صفحه اصلی پی‌سی آنلاین](http://127.0.0.1:8000/) را در مرورگر باز کنید.
 

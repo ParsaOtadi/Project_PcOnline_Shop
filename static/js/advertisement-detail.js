@@ -51,10 +51,6 @@
         if (reportDialog.hasAttribute('data-report-auto-open')) reportDialog.showModal();
     }
 
-    document.querySelector('[data-contact-chat]')?.addEventListener('click', () => {
-        window.notify('فعلا در دسترس نیست');
-    });
-
     const copy = document.querySelector('[data-copy-phone]');
     const number = document.querySelector('[data-contact-number]');
     if (!copy || !number) return;

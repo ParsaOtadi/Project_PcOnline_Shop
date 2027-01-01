@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}گفتگو با {{ peer.get_full_name|default:'کاربر سایت' }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}?v=2">{% endblock %}
+{% block content %}
+<section class="chat-page chat-room-page">
+  <div class="private-chat">
+    <header class="chat-topbar">
+      <a class="chat-icon-button" href="{% url 'chat:inbox' %}" aria-label="بازگشت به گفتگوها"><i data-lucide="arrow-right"></i></a>
+      <span class="chat-avatar">{{ peer.get_full_name|default:'کاربر'|first }}</span>
+      <div class="chat-peer"><h1>{{ peer.get_full_name|default:'کاربر سایت' }}</h1><p>{% if user.pk == ad.owner_id %}خریدار{% else %}فروشنده{% endif %}</p></div>
+      <span class="chat-connection" data-chat-connection role="status">در حال اتصال…</span>
+    </header>
+    <a class="chat-ad" href="{% url 'core:advertisement_detail' ad.pk %}">
+      {% with photo=ad.images.first %}{% if photo %}<img src="{{ photo.image.url }}" alt="">{% else %}<span class="chat-ad-placeholder"><i data-lucide="package"></i></span>{% endif %}{% endwith %}
+      <div><strong>{{ ad.title }}</strong><span>{{ ad.formatted_price }} تومان</span></div>
+      <span class="chat-ad-link">مشاهده آگهی<i data-lucide="chevron-left"></i></span>
+    </a>
+    <div id="chat-history" class="chat-history" role="log" aria-label="پیام‌های گفتگو" aria-live="polite" {% if room %}data-room="{{ room.pk }}"{% endif %}>{% include 'chat/history.html' %}</div>
+    <form method="post" class="chat-composer" data-chat-form>{% csrf_token %}
+      <p class="chat-error" role="alert" data-chat-error {% if not error %}hidden{% endif %}>{{ error }}</p>
+      <div class="chat-compose-row">
+        <label class="chat-sr-only" for="body">پیام شما</label>
+        <textarea id="body" name="body" rows="1" required maxlength="2000" placeholder="پیامت رو بنویس…" dir="auto">{{ request.POST.body }}</textarea>
+        <button type="submit" class="chat-send" aria-label="ارسال پیام"><i data-lucide="send"></i><span>ارسال</span></button>
+      </div>
+      <div class="chat-compose-hint"><span>Enter برای ارسال · Shift + Enter برای خط جدید</span><span data-chat-count>۰ / ۲۰۰۰</span></div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/chat.js' %}?v=3"></script>{% endblock %}

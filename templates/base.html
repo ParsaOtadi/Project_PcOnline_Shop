@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="{% static 'dist/toastify.css' %}">
   <link rel="stylesheet" href="{% static 'dist/app.css' %}?v=latest-31">
   <link rel="stylesheet" href="{% static 'css/market-footer.css' %}?v=5">
+  <link rel="stylesheet" href="{% static 'css/chat-notifications.css' %}?v=1">
   {% block head %}{% endblock %}
 </head>
 <body id="page-top" class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased dark:bg-[#090e18] dark:text-slate-100">
@@ -26,6 +27,7 @@
   <script defer src="{% static 'js/toast.js' %}"></script>
   <script defer src="{% static 'js/advertisement-actions.js' %}"></script>
   <script defer src="{% static 'js/logout.js' %}"></script>
+  {% if user.is_authenticated %}<script defer src="{% static 'js/chat-notifications.js' %}?v=1"></script>{% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>
