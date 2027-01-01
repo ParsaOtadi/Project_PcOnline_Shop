@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}گفتگو با {{ peer.get_full_name|default:'کاربر سایت' }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}?v=2">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/chat.css' %}?v=3">{% endblock %}
 {% block content %}
 <section class="chat-page chat-room-page">
   <div class="private-chat">
@@ -16,8 +16,13 @@
       <div><strong>{{ ad.title }}</strong><span>{{ ad.formatted_price }} تومان</span></div>
       <span class="chat-ad-link">مشاهده آگهی<i data-lucide="chevron-left"></i></span>
     </a>
-    <div id="chat-history" class="chat-history" role="log" aria-label="پیام‌های گفتگو" aria-live="polite" {% if room %}data-room="{{ room.pk }}"{% endif %}>{% include 'chat/history.html' %}</div>
+    <div id="chat-history" class="chat-history" role="log" aria-label="پیام‌های گفتگو" aria-live="polite" data-first="{{ first_id }}" data-last="{{ last_id }}" {% if room %}data-room="{{ room.pk }}"{% endif %}>
+      <a class="chat-load-older" data-chat-older href="?before={{ first_id }}" {% if not has_older %}hidden{% endif %}>نمایش پیام‌های قدیمی‌تر</a>
+      {% include 'chat/history.html' %}
+    </div>
+    {% if request.GET.before %}<a class="chat-latest" href="{{ request.path }}">بازگشت به آخرین پیام‌ها</a>{% endif %}
     <form method="post" class="chat-composer" data-chat-form>{% csrf_token %}
+      <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
       <p class="chat-error" role="alert" data-chat-error {% if not error %}hidden{% endif %}>{{ error }}</p>
       <div class="chat-compose-row">
         <label class="chat-sr-only" for="body">پیام شما</label>
@@ -29,4 +34,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/chat.js' %}?v=3"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/chat.js' %}?v=5"></script>{% endblock %}

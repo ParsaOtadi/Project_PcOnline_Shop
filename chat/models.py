@@ -16,9 +16,19 @@ class Conversation(models.Model):
 class Message(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    idempotency_key = models.UUIDField(null=True, blank=True, editable=False)
     body = models.CharField(max_length=2000)
     created_at = models.DateTimeField(auto_now_add=True)
     unread = models.BooleanField(default=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['conversation', 'id'], name='chat_message_cursor_idx'),
+            models.Index(fields=['conversation', 'sender', 'unread', 'id'], name='chat_message_receipt_idx'),
+        ]
+        constraints = [models.UniqueConstraint(
+            fields=['sender', 'idempotency_key'], name='unique_message_sender_key',
+        )]
 
     @property
     def jalali_date(self):

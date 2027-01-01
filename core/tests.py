@@ -1,3 +1,5 @@
+import os
+import subprocess
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
 from pathlib import Path
@@ -98,19 +100,45 @@ class AdvertisementImageCleanupTests(TestCase):
                     AdvertisementImage.objects.create(advertisement=self.ad, image=name).delete()
         delete.assert_not_called()
 
-    def test_symlink_cannot_delete_file_outside_media_root(self):
+    def test_directory_link_cannot_delete_file_outside_media_root(self):
         with TemporaryDirectory() as outside:
             target = Path(outside) / 'keep.png'
             target.write_bytes(b'keep')
             (self.media / 'ads').mkdir()
+            link = self.media / 'ads' / 'linked'
             try:
-                (self.media / 'ads' / 'linked').symlink_to(outside, target_is_directory=True)
+                link.symlink_to(outside, target_is_directory=True)
             except OSError:
-                self.skipTest('Directory symlinks are unavailable on this system.')
-            photo = AdvertisementImage.objects.create(advertisement=self.ad, image='ads/linked/keep.png')
-            with self.captureOnCommitCallbacks(execute=True):
-                photo.delete()
-            self.assertTrue(target.exists())
+                if os.name != 'nt':
+                    raise
+                # Windows junctions exercise real path traversal without requiring
+                # the privilege needed to create directory symlinks.
+                result = subprocess.run(
+                    ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+                     'New-Item -ItemType Junction -Path $env:PC_SHOP_TEST_LINK '
+                     '-Target $env:PC_SHOP_TEST_TARGET -ErrorAction Stop | Out-Null'],
+                    env={**os.environ, 'PC_SHOP_TEST_LINK': str(link),
+                         'PC_SHOP_TEST_TARGET': outside},
+                    capture_output=True, text=True, timeout=15,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+            try:
+                self.assertEqual(link.resolve(), Path(outside).resolve())
+                self.assertEqual((link / 'keep.png').read_bytes(), b'keep')
+                photo = AdvertisementImage.objects.create(advertisement=self.ad, image='ads/linked/keep.png')
+                pk = photo.pk
+                with patch.object(photo.image.storage, 'delete') as delete:
+                    with self.captureOnCommitCallbacks(execute=True):
+                        photo.delete()
+                    delete.assert_not_called()
+                self.assertFalse(AdvertisementImage.objects.filter(pk=pk).exists())
+                self.assertEqual(target.read_bytes(), b'keep')
+            finally:
+                # Remove only the link, before its temporary target is cleaned up.
+                if link.is_symlink():
+                    link.unlink()
+                else:
+                    link.rmdir()
 
     def test_storage_path_resolving_outside_media_root_is_rejected(self):
         with TemporaryDirectory() as outside:

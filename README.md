@@ -223,7 +223,7 @@ Project_PcOnline_Shop/
 ```powershell
 .venv\Scripts\python.exe manage.py check
 .venv\Scripts\python.exe manage.py test
-node --test scripts/toast.test.cjs scripts/otp.test.cjs
+node --test scripts/toast.test.cjs scripts/otp.test.cjs scripts/chat.test.cjs
 ```
 
 <div dir="rtl">
@@ -236,3 +236,63 @@ node --test scripts/toast.test.cjs scripts/otp.test.cjs
 .venv\Scripts\python.exe -m pip install playwright
 .venv\Scripts\python.exe scripts/browser_smoke.py
 ```
+
+<div dir="rtl">
+
+## چت زنده در دیپلوی چندپروسه‌ای
+
+در محیط واقعی (`DEBUG=False`) مقدار `REDIS_URL` اجباری است. برنامه بدون آن با خطای تنظیمات متوقف می‌شود. در توسعهٔ محلی، اگر این متغیر خالی باشد از InMemory استفاده می‌شود؛ با تنظیم URL، حتی در حالت DEBUG نیز Redis فعال می‌شود.
+
+همهٔ workerهای یک محیط باید به Redis مشترک و `REDIS_CHANNEL_PREFIX` یکسان متصل شوند. برای محیط آزمایشی و اصلی prefixهای متفاوت انتخاب کنید. نمونهٔ متغیرهای محیط production:
+
+</div>
+
+```dotenv
+DEBUG=False
+REDIS_URL=redis://127.0.0.1:6379/0
+REDIS_CHANNEL_PREFIX=pc-shop-production
+```
+
+<div dir="rtl">
+
+آدرس Redis را متناسب با شبکهٔ خصوصی سرور تنظیم کنید؛ `redis://` و `rediss://` و اطلاعات احراز هویت داخل URL پشتیبانی می‌شوند. وابستگی `channels-redis` در `requirements.txt` قرار دارد. طبق [مستندات رسمی Channels](https://channels.readthedocs.io/en/stable/topics/channel_layers.html)، InMemory بین پروسه‌ها ارتباط برقرار نمی‌کند و backend رسمی Redis برای production مناسب است.
+
+برای اجرای Redis محلی با Docker در یک ترمینال جدا:
+
+</div>
+
+```powershell
+docker run --rm --name pc-shop-redis -p 127.0.0.1:6379:6379 redis:7-alpine
+```
+
+<div dir="rtl">
+
+### تست واقعی بین دو worker
+
+این تست دو سرور Daphne مستقل راه می‌اندازد و دو کاربر احراز هویت‌شده را از طریق اتصال‌های HTTP و WebSocket واقعی به workerهای مختلف وصل می‌کند. ارسال پیام در هر دو جهت، اعلان‌های کاربران، رسید خوانده‌شدن و جلوگیری از پیام تکراری را بررسی می‌کند. Redis باید از قبل در دسترس باشد؛ نبود یا قطع آن باعث شکست تست می‌شود.
+
+</div>
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-test.txt
+.venv\Scripts\python.exe scripts/test_chat_redis.py --redis-url redis://127.0.0.1:6379/0
+```
+
+<div dir="rtl">
+
+تست از دیتابیس موقت و prefix یکتای Redis استفاده می‌کند؛ دیتابیس پروژه و داده‌های سایر محیط‌ها را تغییر نمی‌دهد. پس از پایان، workerها بسته و کلیدهای مخصوص همان تست پاک می‌شوند. برای بررسی تنظیمات بدون نیاز به Redis، `python manage.py test config` را اجرا کنید.
+
+</div>
+
+
+<div dir="rtl">
+
+## تاریخچهٔ صفحه‌بندی‌شدهٔ چت
+
+هنگام بازکردن گفتگو، فقط ۵۰ پیام آخر خوانده و نمایش داده می‌شود. گزینهٔ «نمایش پیام‌های قدیمی‌تر» هر بار یک بستهٔ حداکثر ۵۰تایی را با نشانگر `before` دریافت می‌کند و موقعیت اسکرول حفظ می‌شود. این لینک بدون JavaScript نیز صفحهٔ قبلی را باز می‌کند.
+
+اعلان‌های زنده و اتصال مجدد، پیام‌های جدید را با نشانگر `after` دریافت می‌کنند؛ در صورت وجود چند بسته، همه به‌ترتیب دریافت می‌شوند. پیام‌های قبلی دوباره رندر نمی‌شوند و رسید خواندن جدا از متن پیام‌ها به‌روز می‌شود. ارسال JavaScript نیز پاسخ تأیید JSON می‌گیرد و صفحهٔ گفتگو را دوباره دانلود نمی‌کند. ایندکس‌های دیتابیس برای نشانگرها و رسید خواندن در migration جدید قرار دارند؛ پس از دریافت تغییرات `python manage.py migrate` را اجرا کنید.
+
+تست‌های تاریخچه و نشانگرها با `python manage.py test chat` و تست‌های رابط کاربری با `node --test scripts/chat.test.cjs` اجرا می‌شوند. تست درخواست هم‌زمان SQLite به دیتابیس تست فایل‌محور نیاز دارد؛ اجرای عادی Django از دیتابیس حافظه‌ای استفاده می‌کند و آن تست را skip می‌کند.
+
+</div>

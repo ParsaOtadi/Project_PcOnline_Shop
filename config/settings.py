@@ -1,5 +1,6 @@
 from pathlib import Path
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 env = environ.Env(DEBUG=(bool, False))
@@ -7,7 +8,21 @@ environ.Env.read_env(BASE_DIR / '.env')
 DEBUG = env('DEBUG')
 SECRET_KEY = env('SECRET_KEY')
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['localhost', '127.0.0.1'])
-CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
+REDIS_URL = env('REDIS_URL', default='').strip()
+if REDIS_URL:
+    CHANNEL_LAYERS = {
+        'default': {
+            'BACKEND': 'channels_redis.core.RedisChannelLayer',
+            'CONFIG': {
+                'hosts': [REDIS_URL],
+                'prefix': env('REDIS_CHANNEL_PREFIX', default='pc-shop'),
+            },
+        },
+    }
+elif DEBUG:
+    CHANNEL_LAYERS = {'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}}
+else:
+    raise ImproperlyConfigured('REDIS_URL is required when DEBUG=False.')
 INSTALLED_APPS = [
     'daphne',
     'django.contrib.admin', 'django.contrib.auth', 'django.contrib.contenttypes',

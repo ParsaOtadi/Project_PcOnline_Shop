@@ -1,10 +1,12 @@
 {% for message in history %}
+<div class="chat-message-item" data-message="{{ message.pk }}" data-day="{{ message.created_at|date:'Y-m-d' }}">
 {% ifchanged message.created_at|date:"Y-m-d" %}<div class="chat-date"><span>{{ message.jalali_date }}</span></div>{% endifchanged %}
-<div class="chat-message {% if message.sender_id == user.pk %}chat-message-own{% else %}chat-message-peer{% endif %}" data-message="{{ message.pk }}">
+<div class="chat-message {% if message.sender_id == user.pk %}chat-message-own{% else %}chat-message-peer{% endif %}">
   <div class="chat-bubble">
     <p dir="auto">{{ message.body }}</p>
     <div class="chat-message-meta"><time datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"H:i" }}</time>{% if message.sender_id == user.pk %}<span class="chat-tick{% if not message.unread %} chat-tick-read{% endif %}" title="{% if message.unread %}ارسال شد{% else %}خوانده شد{% endif %}" aria-label="{% if message.unread %}ارسال شد{% else %}خوانده شد{% endif %}">{% if message.unread %}✓{% else %}✓✓{% endif %}</span>{% endif %}</div>
   </div>
+</div>
 </div>
 {% empty %}
 <div class="chat-empty-room"><span class="chat-empty-symbol">✦</span><h2>گفتگو از اینجا شروع می‌شه</h2><p>دربارهٔ وضعیت کالا، قیمت یا نحوهٔ تحویل از فروشنده بپرس.</p></div>
