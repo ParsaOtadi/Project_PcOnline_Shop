@@ -6,7 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.module_loading import import_string
-from .delivery import DeliveryError
+from .delivery import DeliveryTimeout
 from .models import OTPChallenge, OTPRequest
 
 class OTPError(Exception):
@@ -16,7 +16,8 @@ def code_digest(token, code):
     return salted_hmac('accounts.otp', f'{token}:{code}', algorithm='sha256').hexdigest()
 
 def request_code(phone, ip_address):
-    with transaction.atomic():
+    # Commit the reservation before contacting the external SMS service.
+    with transaction.atomic(durable=True):
         now = timezone.now()
         recent = OTPRequest.objects.filter(requested_at__gte=now - timedelta(seconds=settings.OTP_REQUEST_WINDOW_SECONDS))
         if recent.filter(phone=phone).count() >= settings.OTP_PHONE_REQUEST_LIMIT or (
@@ -33,11 +34,21 @@ def request_code(phone, ip_address):
             'expires_at': now + timedelta(seconds=settings.OTP_TTL_SECONDS),
             'attempts': 0, 'consumed': False,
         })
-        OTPRequest.objects.create(phone=phone, ip_address=ip_address)
-        try:
-            import_string(settings.OTP_SENDER)(phone, code)
-        except DeliveryError as exc:
-            raise OTPError('ارسال کد فعلاً امکان‌پذیر نیست. بعداً تلاش کنید.') from exc
+        request = OTPRequest.objects.create(phone=phone, ip_address=ip_address)
+    try:
+        import_string(settings.OTP_SENDER)(phone, code, timeout=settings.OTP_SMS_TIMEOUT_SECONDS)
+    except Exception as exc:
+        status = (OTPRequest.DeliveryStatus.TIMED_OUT
+                  if isinstance(exc, (DeliveryTimeout, TimeoutError))
+                  else OTPRequest.DeliveryStatus.FAILED)
+        with transaction.atomic():
+            OTPRequest.objects.filter(pk=request.pk).update(delivery_status=status)
+            # A slow failure must not invalidate a newer challenge for this phone.
+            OTPChallenge.objects.filter(pk=challenge.pk, token=token).update(
+                consumed=True, expires_at=timezone.now(),
+            )
+        raise OTPError('ارسال کد فعلاً امکان‌پذیر نیست. بعداً تلاش کنید.') from exc
+    OTPRequest.objects.filter(pk=request.pk).update(delivery_status=OTPRequest.DeliveryStatus.SENT)
     return challenge
 
 def verify_code(phone, token, code):

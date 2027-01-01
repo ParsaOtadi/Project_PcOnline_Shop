@@ -51,9 +51,19 @@ class OTPChallenge(models.Model):
     consumed = models.BooleanField(default=False)
 
 class OTPRequest(models.Model):
+    class DeliveryStatus(models.TextChoices):
+        UNKNOWN = 'unknown', 'نامشخص'
+        PENDING = 'pending', 'در انتظار ارسال'
+        SENT = 'sent', 'پذیرفته‌شده توسط سرویس ارسال'
+        FAILED = 'failed', 'ارسال ناموفق'
+        TIMED_OUT = 'timed_out', 'پایان مهلت ارسال'
+
     phone = models.CharField(max_length=13, db_index=True)
     ip_address = models.GenericIPAddressField(null=True)
     requested_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    delivery_status = models.CharField(
+        max_length=16, choices=DeliveryStatus.choices, default=DeliveryStatus.PENDING,
+    )
 
     class Meta:
         indexes = [models.Index(fields=['ip_address', 'requested_at'])]

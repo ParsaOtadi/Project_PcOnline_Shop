@@ -64,6 +64,9 @@ OTP_PHONE_REQUEST_LIMIT = env.int('OTP_PHONE_REQUEST_LIMIT', default=3)
 OTP_IP_REQUEST_LIMIT = env.int('OTP_IP_REQUEST_LIMIT', default=20)
 OTP_SIGNUP_TTL_SECONDS = env.int('OTP_SIGNUP_TTL_SECONDS', default=600)
 OTP_SENDER = env('OTP_SENDER', default='accounts.delivery.console_sender' if DEBUG else 'accounts.delivery.disabled_sender')
+OTP_SMS_TIMEOUT_SECONDS = env.float('OTP_SMS_TIMEOUT_SECONDS', default=5.0)
+OTP_SMS_URL = env('OTP_SMS_URL', default='')
+OTP_SMS_API_KEY = env('OTP_SMS_API_KEY', default='')
 
 # Keep local OTP delivery visible through the server console on both WSGI and ASGI.
 LOGGING = {
